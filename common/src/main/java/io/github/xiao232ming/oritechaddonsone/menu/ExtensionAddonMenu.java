@@ -21,6 +21,7 @@ import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionTransferAddonBlockEntity;
+import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineFaceConfigs;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferFaceModes;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
@@ -125,6 +126,33 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
     /** One container data slot per face: the proxy binding of that face (see {@link #proxyFaceSlot}). */
     private final DataSlot[] proxyFaceSlots = new DataSlot[Direction.values().length];
 
+    /** Client side copy of the per-face fluid proxy bindings, one value per {@link Direction#values()} entry. */
+    private final int[] syncedFluidProxyFaces = new int[Direction.values().length];
+    /** One container data slot per face: the tank that face proxies (see {@link #fluidProxyFaceSlot}). */
+    private final DataSlot[] fluidProxyFaceSlots = new DataSlot[Direction.values().length];
+
+    /**
+     * Container data slot of the tank a placed fluid proxy plugin proxies, plus one, or {@code 0} while none
+     * is selected. It is the same "server publishes, container data syncs" shape as the per-face bindings,
+     * and {@code 0} keeps the value non-negative (container data travels as a short).
+     */
+    private final DataSlot fluidProxyTankSlot = new DataSlot() {
+        @Override
+        public int get() {
+            if (clientSide) return syncedFluidProxyTank;
+            var blockEntity = blockEntity();
+            return blockEntity instanceof FluidProxyAddonBlockEntity plugin ? plugin.selectedTank() + 1 : 0;
+        }
+
+        @Override
+        public void set(int value) {
+            syncedFluidProxyTank = value;
+        }
+    };
+
+    /** Client side copy of {@link #fluidProxyTankSlot}. */
+    private int syncedFluidProxyTank = 0;
+
     /**
      * Container data slot of one face: the machine slot that face proxies plus one, or {@code 0} while the
      * face proxies nothing - container data only carries non-negative values, hence the offset.
@@ -155,6 +183,30 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
             @Override
             public void set(int value) {
                 syncedProxyFaces[face.ordinal()] = value;
+            }
+        };
+    }
+
+    /** Container data slot of one face's fluid proxy binding; see {@link #proxyFaceSlot(Direction)}. */
+    private DataSlot fluidProxyFaceSlot(Direction face) {
+        return fluidProxyFaceSlots[face.ordinal()];
+    }
+
+    /** Creates the fluid proxy container data slot of one face; see {@link #fluidProxyFaceSlot(Direction)}. */
+    private DataSlot createFluidProxyFaceSlot(Direction face) {
+        return new DataSlot() {
+            @Override
+            public int get() {
+                if (clientSide) return syncedFluidProxyFaces[face.ordinal()];
+                var blockEntity = blockEntity();
+                if (blockEntity == null) return 0;
+                var tank = blockEntity.fluidProxyFaces().tankOf(face);
+                return tank == null ? 0 : tank + 1;
+            }
+
+            @Override
+            public void set(int value) {
+                syncedFluidProxyFaces[face.ordinal()] = value;
             }
         };
     }
@@ -437,6 +489,14 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
             addDataSlot(proxyFaceSlots[face.ordinal()]);
         }
 
+        // Same for the Fluid Proxy page: the per-face tank bindings and, for a placed plugin, its selection
+        // (see #fluidProxyFaceSlot and #fluidProxyTankSlot).
+        for (var face : Direction.values()) {
+            fluidProxyFaceSlots[face.ordinal()] = createFluidProxyFaceSlot(face);
+            addDataSlot(fluidProxyFaceSlots[face.ordinal()]);
+        }
+        addDataSlot(fluidProxyTankSlot);
+
         // Same for the transfer modes of the Extension Transfer page (see #transferFaceSlot).
         for (var face : Direction.values()) {
             transferFaceSlots[face.ordinal()] = createTransferFaceSlot(face);
@@ -658,6 +718,64 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
      */
     public boolean transferOnly() {
         return blockEntity() instanceof TransferAddonBlockEntity;
+    }
+
+    /**
+     * True while this menu belongs to 流体代理插件 that is <b>placed</b> rather than stored in an Extension
+     * Addon. Such a plugin is not a container of plugins and has exactly one page: the tank picker. The page
+     * list is therefore narrowed to that one page (see {@code AddonPageRegistry#pages}).
+     * <p>
+     * Answered from the block entity, which exists on both sides: the server has it while the GUI is open,
+     * and the client has it because the plugin is a block in its own level.
+     */
+    public boolean fluidProxyOnly() {
+        return blockEntity() instanceof FluidProxyAddonBlockEntity;
+    }
+
+    /** Number of fluid proxy addons stored in this block (a placed plugin stores none). */
+    public int fluidProxyAddonCount() {
+        var blockEntity = blockEntity();
+        return blockEntity == null ? 0 : blockEntity.fluidProxyCount();
+    }
+
+    /**
+     * True while the Fluid Proxy page has anything to show: a fluid proxy addon stored in the plugin slots,
+     * or a placed fluid proxy plugin, whose whole screen is that page.
+     */
+    public boolean hasFluidProxy() {
+        return fluidProxyOnly() || fluidProxyAddonCount() > 0;
+    }
+
+    /** Tank the given face proxies, or {@code null} while it proxies nothing. */
+    @Nullable
+    public Integer fluidProxyTankOf(Direction face) {
+        var value = fluidProxyFaceSlot(face).get();
+        return value <= 0 ? null : value - 1;
+    }
+
+    /** True while the given face proxies a tank of the machine. */
+    public boolean isFluidProxyFaceConfigured(Direction face) {
+        return fluidProxyTankOf(face) != null;
+    }
+
+    /** Number of currently configured fluid proxy faces, i.e. the "x" of the page's counter. */
+    public int configuredFluidProxyFaces() {
+        var count = 0;
+        for (var face : Direction.values()) {
+            if (fluidProxyTankOf(face) != null) count++;
+        }
+        return count;
+    }
+
+    /** Tank the placed plugin proxies, or {@code -1} while none is selected. */
+    public int selectedFluidProxyTank() {
+        return fluidProxyTankSlot.get() - 1;
+    }
+
+    /** Shows a just-clicked tank immediately, before the server's data slot answers. */
+    public void previewSelectedFluidProxyTank(int tank) {
+        if (!clientSide) return;
+        syncedFluidProxyTank = tank + 1;
     }
 
     /**

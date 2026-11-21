@@ -38,6 +38,7 @@ import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
 import io.github.xiao232ming.oritechaddonsone.block.PluginAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionTransferAddonBlock;
+import io.github.xiao232ming.oritechaddonsone.block.FluidProxyAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.TransferAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.WirelessExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ChunkAnchorAddonBlockEntity;
@@ -46,6 +47,7 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.ExtenderFaceFluidStor
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionTransferAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FacePluginStorage;
+import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineFaceConfigs;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineSlotRoles;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferAddonBlockEntity;
@@ -57,6 +59,7 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.menu.FaceFilterMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FilterNetworking;
+import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.ProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.RedstoneNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.TransferNetworking;
@@ -212,6 +215,19 @@ public class OritechAddonsOne {
             () -> new TransferAddonBlock(blockProperties(), pluginAddonSettings()));
 
     /**
+     * 流体代理插件 - Oritech's inventory proxy addon for fluids. Placed like the transfer plugin it works on
+     * the machine it hangs on (or on the machine behind the extender it hangs on) and proxies <b>one</b>
+     * fluid tank of that machine to every face of the plugin (see {@link FluidProxyAddonBlockEntity}).
+     * <p>
+     * Its model and textures are the tank addon's, so the block looks like the plugin whose subject it
+     * handles; it uses its own block entity type because the selected tank and the fluid handler are its
+     * own behaviour.
+     */
+    public static final RegistrySupplier<FluidProxyAddonBlock> FLUID_PROXY_ADDON = BLOCKS.register(
+            "fluid_proxy_addon",
+            () -> new FluidProxyAddonBlock(blockProperties(), pluginAddonSettings()));
+
+    /**
      * Block items of all three types. They forward the block's tooltip to the item (the bridge Oritech
      * uses for its own blocks) and use the block name as their item name.
      * <p>
@@ -284,6 +300,11 @@ public class OritechAddonsOne {
             "transfer_addon",
             () -> new PluginAddonItem(TRANSFER_ADDON.get(), new Item.Properties()));
 
+    /** Block item of 流体代理插件, see {@link #TRANSFER_ADDON_ITEM}. */
+    public static final RegistrySupplier<BlockItem> FLUID_PROXY_ADDON_ITEM = ITEMS.register(
+            "fluid_proxy_addon",
+            () -> new PluginAddonItem(FLUID_PROXY_ADDON.get(), new Item.Properties()));
+
     /** All plugin types share one block entity type, the type is read from the owning block. */
     public static final RegistrySupplier<BlockEntityType<ExtensionAddonBlockEntity>> EXTENSION_ADDON_ENTITY =
             BLOCK_ENTITIES.register("extension_addon",
@@ -348,6 +369,16 @@ public class OritechAddonsOne {
                             .build(null));
 
     /**
+     * Block entity type of 流体代理插件: an {@code ExtensionAddonBlockEntity} subclass like the transfer
+     * plugin's, so it uses the shared menu and screen, and its own type because its fluid handler and selected
+     * tank are its own behaviour (see {@link FluidProxyAddonBlockEntity}).
+     */
+    public static final RegistrySupplier<BlockEntityType<FluidProxyAddonBlockEntity>> FLUID_PROXY_ADDON_ENTITY =
+            BLOCK_ENTITIES.register("fluid_proxy_addon",
+                    () -> BlockEntityType.Builder.of(FluidProxyAddonBlockEntity::new, FLUID_PROXY_ADDON.get())
+                            .build(null));
+
+    /**
      * 扩展插件的菜单类型。用 Architectury 的 {@code MenuRegistry.ofExtended}（Oritech 自己的 {@code ModScreens}
      * 就是这么写的）：它把"菜单额外数据"这件事映射到两个加载器各自的机制上。
      */
@@ -392,6 +423,7 @@ public class OritechAddonsOne {
                         output.accept(CHUNK_ANCHOR_ADDON_ITEM.get());
                         output.accept(EXTENSION_TRANSFER_ADDON_ITEM.get());
                         output.accept(TRANSFER_ADDON_ITEM.get());
+                        output.accept(FLUID_PROXY_ADDON_ITEM.get());
                     })));
 
     /**
@@ -513,6 +545,7 @@ public class OritechAddonsOne {
 
         // 网络：自定义包走 Oritech 自己的跨加载器网络层，它会处理 S2C 接收器要延迟到客户端初始化等加载器差异
         ProxyNetworking.register();
+        FluidProxyNetworking.register();
         TransferNetworking.register();
         FilterNetworking.register();
         RedstoneNetworking.register();
@@ -553,6 +586,10 @@ public class OritechAddonsOne {
         // 于是可以从扩展插件注水、抽蒸汽，和贴着机器放锅炉插件一样（见 getFluidStorage）。
         FluidApi.BLOCK.registerBlockEntity(() -> (BlockEntityType<?>) EXTENSION_ADDON_ENTITY.get());
         FluidApi.BLOCK.registerBlockEntity(() -> (BlockEntityType<?>) WIRELESS_EXTENSION_ADDON_ENTITY.get());
+        // and the placed fluid proxy plugin answers on its own faces: FluidApi's bridge wraps its
+        // BlockProvider into the loader's fluid storage, so pipes and other mods reach the selected machine
+        // tank through the plugin (see FluidProxyAddonBlockEntity#getFluidStorage)
+        FluidApi.BLOCK.registerBlockEntity(() -> (BlockEntityType<?>) FLUID_PROXY_ADDON_ENTITY.get());
 
         LOGGER.info("Oritech Addons One loaded: {}, {}, {} and the wireless variants {} registered",
                 EXTENSION_ADDON_1.getId(), EXTENSION_ADDON_2.getId(), EXTENSION_ADDON_3.getId(),

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "f": {
+      "item": "oritech:carbon_fibre_strands"
+    },
+    "c": {
+      "item": "oritech:processing_unit"
+    },
+    "t": {
+      "item": "oritech:small_tank_block"
+    },
+    "b": {
+      "item": "oritech:motor"
+    }
+  },
+  "pattern": [
+    "fff",
+    "fcf",
+    "tbt"
+  ],
+  "result": {
+    "count": 1,
+    "id": "oritechaddonsone:fluid_proxy_addon"
+  }
+}

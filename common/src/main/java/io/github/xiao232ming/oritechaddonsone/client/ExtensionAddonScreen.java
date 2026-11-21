@@ -10,6 +10,7 @@ import io.github.xiao232ming.oritechaddonsone.client.page.AddonPage;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPageContext;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPageRegistry;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonTabStrip;
+import io.github.xiao232ming.oritechaddonsone.client.page.FluidProxyState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ProxyPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ExtensionTransferPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferPickerState;
@@ -115,13 +116,18 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         if (page != AddonPageRegistry.transferPage()) {
             TransferPickerState.close();
         }
+        // the Fluid Proxy page's tank picker is a modal step of that page, so leaving it closes the step
+        if (page != AddonPageRegistry.fluidProxyPage()) {
+            FluidProxyState.close();
+        }
         // The Item Proxy, Extension Transfer and 传输插件 pages' configuration panels are opaque modal steps over
         // the whole panel, and the player inventory is drawn after the page - so the inventory is hidden while
         // one of those panels is open, which is what makes the panel read as a full page like Oritech's own
         // inventory proxy screen. The slot positions, their ids and everything the server sees are untouched.
         var modalOpen = ProxyPickerState.isOpen(this.menu.position())
                 || ExtensionTransferPickerState.isOpen(this.menu.position())
-                || TransferPickerState.isOpen(this.menu.position());
+                || TransferPickerState.isOpen(this.menu.position())
+                || FluidProxyState.isOpen(this.menu.position());
         // The 传输插件 page is a whole page of its own besides that: it is the only page of the placed plugin and one
         // tab of an Extension Addon that stores one, and while it is visible the panel is the transfer configuration -
         // the model, the counter and the hint - with no inventory under it, exactly like the placed plugin's screen.
@@ -130,7 +136,8 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         var transferOnly = page == AddonPageRegistry.transferPage();
         // In OUTPUT_SLOT the Redstone Control page is 194 pixels tall, so it owns the panel while visible.
         var redstoneOnly = page == AddonPageRegistry.redstonePage();
-        this.menu.setPlayerSlotsActive(!modalOpen && !this.menu.transferOnly() && !transferOnly && !redstoneOnly);
+        this.menu.setPlayerSlotsActive(!modalOpen && !this.menu.transferOnly() && !this.menu.fluidProxyOnly()
+                && !transferOnly && !redstoneOnly);
     }
 
     /**
@@ -149,6 +156,9 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         super.containerTick();
 
         var pages = AddonPageRegistry.pages(this.menu);
+        // the fluid page keeps its tank snapshot fresh while it is the visible page; this is the only place
+        // it asks, so no render pass ever sends a packet
+        FluidProxyState.tick(this.menu, this.tabs.selectedPage() == AddonPageRegistry.fluidProxyPage());
         if (this.tabs.shows(pages)) return;
 
         this.tabs.setPages(pages);
@@ -168,6 +178,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         ProxyPickerState.clear();
         ExtensionTransferPickerState.clear();
         TransferPickerState.clear();
+        FluidProxyState.clear();
         // only this GUI's own model: another addon screen can be open at the same time
         var level = this.minecraft == null ? null : this.minecraft.level;
         if (level != null) {

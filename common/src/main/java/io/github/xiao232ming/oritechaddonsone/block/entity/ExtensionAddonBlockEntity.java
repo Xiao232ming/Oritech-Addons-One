@@ -416,6 +416,108 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         return inventoryProxyCount();
     }
 
+    // ------------------------------------------------------------------ fluid proxy (Fluid Proxy page)
+
+    /**
+     * Which face of this block proxies which tank of the machine. Empty while no fluid proxy addon is
+     * stored, which is what turns every face into "not proxying".
+     */
+    private final FluidProxyFaceBindings fluidProxyFaces = new FluidProxyFaceBindings();
+
+    /** Number of 流体代理插件 stored in this block (a stack of them counts per item). */
+    public int fluidProxyCount() {
+        return countPlugins(OritechAddonsOne.FLUID_PROXY_ADDON.get());
+    }
+
+    /** True while this block holds at least one fluid proxy addon. */
+    public boolean hasFluidProxy() {
+        return fluidProxyCount() > 0;
+    }
+
+    /** True while the block may proxy machine fluids at all, i.e. while a fluid proxy addon is stored. */
+    public boolean canProxyFluids() {
+        return hasFluidProxy();
+    }
+
+    /** The per-face tank bindings of this block; never {@code null}, empty while nothing is configured. */
+    public FluidProxyFaceBindings fluidProxyFaces() {
+        return fluidProxyFaces;
+    }
+
+    /** Maximum number of configurable faces: one per stored fluid proxy addon. */
+    public int maxFluidProxyFaces() {
+        return fluidProxyCount();
+    }
+
+    /** Number of tanks the served machine has, or {@code 0} while it has none or cannot be resolved. */
+    public int fluidProxyTankCount() {
+        return MachineFaceStorage.machineTankCount(this);
+    }
+
+    /**
+     * The served machine's tanks as the Fluid Proxy page draws them, or an empty list while the machine
+     * cannot be resolved. This is what the server sends to the client (see {@code FluidProxyNetworking}),
+     * because the machine may be in a chunk the client has not loaded.
+     */
+    public List<FluidTankInfo> fluidTankSnapshot() {
+        return MachineFaceStorage.machineTankSnapshot(this);
+    }
+
+    /**
+     * Points one face at one tank of the machine. Refused while the face is not configurable: there has to
+     * be a free fluid proxy addon for it, or the face was already configured before.
+     */
+    public boolean bindFluidProxyFace(Direction face, int tank) {
+        if (level == null || level.isClientSide() || face == null || tank < 0) return false;
+        if (!canProxyFluids()) return false;
+        if (tank >= fluidProxyTankCount()) return false;
+        if (!fluidProxyFaces.isConfigured(face) && fluidProxyFaces.configuredFaces() >= maxFluidProxyFaces()) {
+            return false;
+        }
+
+        fluidProxyFaces.bind(face, tank);
+        setChanged();
+        return true;
+    }
+
+    /** Removes the binding of one face, so that face stops proxying a tank. */
+    public boolean unbindFluidProxyFace(Direction face) {
+        if (level == null || level.isClientSide() || face == null) return false;
+        if (!fluidProxyFaces.isConfigured(face)) return false;
+
+        fluidProxyFaces.unbind(face);
+        setChanged();
+        return true;
+    }
+
+    /**
+     * Drops bindings a block can no longer offer: every one of them without a fluid proxy addon, and the
+     * ones pointing past the machine's last tank. Called from {@link #contentsChanged}.
+     */
+    private void reconcileFluidProxyBindings() {
+        if (level == null || level.isClientSide()) return;
+        if (fluidProxyFaces.isEmpty()) return;
+
+        if (!hasFluidProxy()) {
+            fluidProxyFaces.clear();
+            setChanged();
+            return;
+        }
+
+        var tanks = fluidProxyTankCount();
+        // nothing to measure against while the machine cannot be resolved; a stale index is harmless
+        if (tanks <= 0) return;
+
+        var removed = false;
+        for (var entry : List.copyOf(fluidProxyFaces.entries().entrySet())) {
+            if (entry.getValue() >= tanks) {
+                fluidProxyFaces.unbind(entry.getKey());
+                removed = true;
+            }
+        }
+        if (removed) setChanged();
+    }
+
     // ------------------------------------------------------------------ item transfer (transfer page)
 
     /**
@@ -1350,6 +1452,8 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         setChanged();
         // a block that lost its last inventory proxy addon must not keep any face configured
         reconcileProxyBindings();
+        // same for the Fluid Proxy bindings of a block that lost its last fluid proxy addon
+        reconcileFluidProxyBindings();
         // same for the transfer modes of a block that lost its last transfer addon
         reconcileTransferModes();
         // keep the synced "has a control unit" state (and the machine) up to date right away
@@ -1524,6 +1628,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         // the per-face inventory proxy bindings of the Item Proxy page, the transfer modes of the
         // Extension Transfer page and the cell-faces of the 传输插件 page
         proxyFaces.save(nbt);
+        fluidProxyFaces.save(nbt);
         transferFaces.save(nbt);
         // the machine's shared cell settings and this block's own six-face settings, so that this block
         // alone is enough to restore them (see MachineFaceConfigs#save)
@@ -1538,6 +1643,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
 
         // a stale binding or mode is harmless: it only resolves to an inventory while the machine is there
         proxyFaces.load(nbt);
+        fluidProxyFaces.load(nbt);
         transferFaces.load(nbt);
 
         redstone.load(nbt);

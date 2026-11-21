@@ -1,5 +1,10 @@
 package io.github.xiao232ming.oritechaddonsone.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import dev.architectury.fluid.FluidStack;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.fluid.FluidApi;
+import rearth.oritech.api.fluid.containers.DelegatingFluidStorage;
 import rearth.oritech.api.item.ItemApi;
 import rearth.oritech.api.item.containers.DelegatingInventoryStorage;
 import rearth.oritech.util.MachineAddonController;
@@ -136,6 +142,99 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
     public static FluidApi.FluidStorage machineFluidStorageAt(@Nullable Level level, @Nullable BlockPos machinePos) {
         if (level == null || machinePos == null || !level.isLoaded(machinePos)) return null;
         return FluidApi.BLOCK.find(level, machinePos, null);
+    }
+
+    /**
+     * The machine's <b>internal</b> fluid storage: the one that still knows every tank separately, input
+     * and output alike. The Fluid Proxy feature works on this one, because its whole point is to reach the
+     * tanks a pipe could not choose itself.
+     * <p>
+     * It asks the machine's block entity directly ({@code getFluidStorage(null)}) instead of
+     * {@link FluidApi#BLOCK}: the external view of a machine can be a delegating wrapper that answers the
+     * same fluids but no longer one tank per slot, and a wrapper carries no capacity. A delegating handler
+     * is unwrapped until the real container, so its slots can be read and written one by one.
+     */
+    @Nullable
+    public static FluidApi.FluidStorage machineInternalFluidStorage(BlockEntity owner) {
+        if (!(owner instanceof ExtensionAddonBlockEntity addon)) return null;
+        return internalFluidStorageAt(addon.getLevel(), addon.connectedMachinePos());
+    }
+
+    /** The internal fluid storage of the block at {@code machinePos}, or {@code null} while there is none. */
+    @Nullable
+    public static FluidApi.FluidStorage internalFluidStorageAt(@Nullable Level level, @Nullable BlockPos machinePos) {
+        if (level == null || machinePos == null || !level.isLoaded(machinePos)) return null;
+
+        var machine = level.getBlockEntity(machinePos);
+        if (machine instanceof FluidApi.BlockProvider provider) {
+            return unwrapFluid(provider.getFluidStorage(null));
+        }
+
+        // A machine that does not answer as a block provider (another mod's tank) still has its external
+        // storage; it is treated as one tank by the callers below.
+        return FluidApi.BLOCK.find(level, machinePos, null);
+    }
+
+    /** Unwraps delegating fluid storages until the real container answers. */
+    @Nullable
+    private static FluidApi.FluidStorage unwrapFluid(@Nullable FluidApi.FluidStorage storage) {
+        var current = storage;
+        while (current instanceof DelegatingFluidStorage delegating) {
+            var backend = delegating.getBackend();
+            if (backend == null || backend == current) break;
+            current = backend;
+        }
+        return current;
+    }
+
+    /**
+     * One tank of the machine as a fluid storage of its own, or {@code null} while it has no such tank.
+     * This is what a face of the Fluid Proxy page - and the placed plugin - proxies.
+     */
+    @Nullable
+    public static FluidApi.FluidStorage machineTankStorage(BlockEntity owner, int tank) {
+        if (!(owner instanceof ExtensionAddonBlockEntity addon)) return null;
+        return tankStorageAt(addon.getLevel(), addon.connectedMachinePos(), tank);
+    }
+
+    /** One tank of the block at {@code machinePos}, or {@code null} while it has no such tank. */
+    @Nullable
+    public static FluidApi.FluidStorage tankStorageAt(@Nullable Level level, @Nullable BlockPos machinePos, int tank) {
+        var storage = internalFluidStorageAt(level, machinePos);
+        if (storage instanceof FluidApi.MultiSlotStorage multi) {
+            return tank >= 0 && tank < multi.getSlotCount() ? multi.getStorageForSlot(tank) : null;
+        }
+        // A storage with no slots of its own is one tank: index 0 is the whole thing.
+        return tank == 0 ? storage : null;
+    }
+
+    /** Number of tanks the machine has, or {@code 0} while there is none. */
+    public static int machineTankCount(BlockEntity owner) {
+        var storage = machineInternalFluidStorage(owner);
+        if (storage instanceof FluidApi.MultiSlotStorage multi) return multi.getSlotCount();
+        return storage == null ? 0 : 1;
+    }
+
+    /**
+     * The machine's tanks as the Fluid Proxy page draws them: fluid and capacity per tank. A machine whose
+     * storage has no slots of its own is reported as a single tank.
+     */
+    public static List<FluidTankInfo> machineTankSnapshot(BlockEntity owner) {
+        var storage = machineInternalFluidStorage(owner);
+        if (storage == null) return List.of();
+
+        if (storage instanceof FluidApi.MultiSlotStorage multi) {
+            var tanks = new ArrayList<FluidTankInfo>(multi.getSlotCount());
+            for (int index = 0; index < multi.getSlotCount(); index++) {
+                var slot = multi.getStorageForSlot(index);
+                tanks.add(new FluidTankInfo(multi.getStack(index), slot == null ? 0 : slot.getCapacity()));
+            }
+            return List.copyOf(tanks);
+        }
+
+        var content = storage.getContent();
+        var stack = content.isEmpty() ? FluidStack.empty() : content.getFirst();
+        return List.of(new FluidTankInfo(stack, storage.getCapacity()));
     }
 
     /**

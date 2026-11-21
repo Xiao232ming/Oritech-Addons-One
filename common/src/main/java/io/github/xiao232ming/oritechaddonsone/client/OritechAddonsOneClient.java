@@ -8,11 +8,13 @@ import dev.architectury.registry.menu.MenuRegistry;
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
 import io.github.xiao232ming.oritechaddonsone.client.page.ExtensionTransferPickerState;
+import io.github.xiao232ming.oritechaddonsone.client.page.FluidProxyState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ProxyPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferAddonState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferFaceState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferPickerState;
 import io.github.xiao232ming.oritechaddonsone.network.FilterNetworking;
+import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.ProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.TransferNetworking;
 
@@ -43,6 +45,9 @@ public final class OritechAddonsOneClient {
         // the Item Proxy page asks the server for the machine's slot layout; the answer is routed here, so
         // that no client class is ever touched on a dedicated server (see ProxyNetworking.ClientHandler)
         ProxyNetworking.setClientHandler(ProxyPickerState::putLayout);
+        // the Fluid Proxy page asks the server for the machine's tanks, for the same reason; the answer is
+        // routed through the same kind of holder (see FluidProxyNetworking.ClientHandler)
+        FluidProxyNetworking.setClientHandler(FluidProxyState::putTanks);
         // 传输插件's page draws the cell-face settings of the machine, which the server owns and sends as a whole
         // map because no fixed set of menu slots can carry one setting per face of every cell (see
         // TransferFaceState); routed here for the same reason
@@ -66,6 +71,7 @@ public final class OritechAddonsOneClient {
         ProxyPickerState.clear();
         ExtensionTransferPickerState.clear();
         TransferPickerState.clear();
+        FluidProxyState.clear();
     }
 
     /**
