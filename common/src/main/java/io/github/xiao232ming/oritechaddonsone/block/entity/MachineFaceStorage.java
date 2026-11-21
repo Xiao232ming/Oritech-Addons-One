@@ -227,7 +227,11 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
             var tanks = new ArrayList<FluidTankInfo>(multi.getSlotCount());
             for (int index = 0; index < multi.getSlotCount(); index++) {
                 var slot = multi.getStorageForSlot(index);
-                tanks.add(new FluidTankInfo(multi.getStack(index), slot == null ? 0 : slot.getCapacity()));
+                // a slot may answer null for "nothing here"; the page and the packet only speak non-null
+                // stacks, so an empty tank travels as FluidStack.empty() with its capacity
+                var stack = multi.getStack(index);
+                tanks.add(new FluidTankInfo(stack == null ? FluidStack.empty() : stack,
+                        slot == null ? 0 : slot.getCapacity()));
             }
             return List.copyOf(tanks);
         }
