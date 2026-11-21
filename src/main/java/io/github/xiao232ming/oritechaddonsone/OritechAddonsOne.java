@@ -51,6 +51,7 @@ import io.github.xiao232ming.oritechaddonsone.block.PaintablePluginAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.PaintableWirelessExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.PluginAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionTransferAddonBlock;
+import io.github.xiao232ming.oritechaddonsone.block.FluidProxyAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.TransferAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.WirelessExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ChunkAnchorAddonBlockEntity;
@@ -59,6 +60,7 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.ExtenderFaceFluidStor
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionTransferAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FacePluginStorage;
+import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineFaceConfigs;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineSlotRoles;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferAddonBlockEntity;
@@ -68,6 +70,7 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.menu.FaceFilterMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FilterNetworking;
+import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.ProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.RedstoneNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.TransferNetworking;
@@ -229,6 +232,20 @@ public class OritechAddonsOne {
             OritechAddonsOne::blockProperties);
 
     /**
+     * 流体代理插件 - Oritech's inventory proxy addon for fluids. Placed like the transfer plugin it works on
+     * the machine it hangs on (or on the machine behind the extender it hangs on) and proxies <b>one</b>
+     * fluid tank of that machine to every face of the plugin (see {@link FluidProxyAddonBlockEntity}).
+     * <p>
+     * Its model and textures are the tank addon's, so the block looks like the plugin whose subject it
+     * handles; it uses its own block entity type because the selected tank and the fluid handler are its
+     * own behaviour.
+     */
+    public static final DeferredBlock<FluidProxyAddonBlock> FLUID_PROXY_ADDON = BLOCKS.registerBlock(
+            "fluid_proxy_addon",
+            properties -> new FluidProxyAddonBlock(properties, pluginAddonSettings()),
+            OritechAddonsOne::blockProperties);
+
+    /**
      * Block items of all three types. They forward the block's tooltip to the item (the bridge Oritech
      * uses for its own blocks) and use the block name as their item name.
      */
@@ -309,6 +326,12 @@ public class OritechAddonsOne {
             properties -> new PluginAddonItem(TRANSFER_ADDON.get(), properties),
             () -> new Item.Properties().useBlockDescriptionPrefix());
 
+    /** Block item of 流体代理插件, see {@link #TRANSFER_ADDON_ITEM}. */
+    public static final DeferredItem<BlockItem> FLUID_PROXY_ADDON_ITEM = ITEMS.registerItem(
+            "fluid_proxy_addon",
+            properties -> new PluginAddonItem(FLUID_PROXY_ADDON.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
+
     /** All plugin types share one block entity type, the type is read from the owning block. */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ExtensionAddonBlockEntity>> EXTENSION_ADDON_ENTITY =
             BLOCK_ENTITIES.register("extension_addon",
@@ -365,6 +388,15 @@ public class OritechAddonsOne {
             BLOCK_ENTITIES.register("transfer_addon",
                     () -> new BlockEntityType<>(TransferAddonBlockEntity::new, TRANSFER_ADDON.get()));
 
+    /**
+     * Block entity type of 流体代理插件: an {@code ExtensionAddonBlockEntity} subclass like the transfer
+     * plugin's, so it uses the shared menu and screen, and its own type because its fluid handler and selected
+     * tank are its own behaviour (see {@link FluidProxyAddonBlockEntity}).
+     */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidProxyAddonBlockEntity>> FLUID_PROXY_ADDON_ENTITY =
+            BLOCK_ENTITIES.register("fluid_proxy_addon",
+                    () -> new BlockEntityType<>(FluidProxyAddonBlockEntity::new, FLUID_PROXY_ADDON.get()));
+
     public static final DeferredHolder<MenuType<?>, MenuType<ExtensionAddonMenu>> EXTENSION_ADDON_MENU =
             MENUS.register("extension_addon", () -> IMenuTypeExtension.create(ExtensionAddonMenu::new));
 
@@ -393,6 +425,7 @@ public class OritechAddonsOne {
                         output.accept(CHUNK_ANCHOR_ADDON_ITEM.get());
                         output.accept(EXTENSION_TRANSFER_ADDON_ITEM.get());
                         output.accept(TRANSFER_ADDON_ITEM.get());
+                        output.accept(FLUID_PROXY_ADDON_ITEM.get());
                     })
                     .build());
 
@@ -492,6 +525,7 @@ public class OritechAddonsOne {
         // the four packets of the Item Proxy page (see ProxyNetworking) and the transfer page's mode packet
         modEventBus.addListener(ProxyNetworking::register);
         modEventBus.addListener(TransferNetworking::register);
+        modEventBus.addListener(FluidProxyNetworking::register);
         modEventBus.addListener(FilterNetworking::register);
         modEventBus.addListener(RedstoneNetworking::register);
 
@@ -631,6 +665,9 @@ public class OritechAddonsOne {
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, EXTENSION_ADDON_ENTITY.get(),
                 (blockEntity, side) -> blockEntity.getFluidLookup(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, WIRELESS_EXTENSION_ADDON_ENTITY.get(),
+                (blockEntity, side) -> blockEntity.getFluidLookup(side));
+        // 流体代理插件 answers fluids on every face with the one selected tank of the machine it serves.
+        event.registerBlockEntity(Capabilities.Fluid.BLOCK, FLUID_PROXY_ADDON_ENTITY.get(),
                 (blockEntity, side) -> blockEntity.getFluidLookup(side));
 
         // Oritech's machine extender: a face with a placed transfer plugin on it is the connection the

@@ -42,6 +42,9 @@ public final class AddonPageRegistry {
     /** The Item Proxy page: the face net and the machine inventory a face proxies. */
     private static final AddonPage PROXY = new ItemProxyAddonPage();
 
+    /** The Fluid Proxy page: the machine's tanks, per face or as the whole page of a placed plugin. */
+    private static final AddonPage FLUID_PROXY = new FluidProxyAddonPage();
+
     /** The Extension Transfer page: the face net and what each face does with the machine's items. */
     private static final AddonPage EXTENSION_TRANSFER = new ExtensionTransferAddonPage();
 
@@ -72,10 +75,11 @@ public final class AddonPageRegistry {
      */
     public static List<AddonPage> pages(ExtensionAddonMenu menu) {
         if (menu.transferOnly()) return List.of(TRANSFER);
+        if (menu.fluidProxyOnly()) return List.of(FLUID_PROXY);
         if (menu.extensionTransferOnly()) return List.of(EXTENSION_TRANSFER);
 
         return pages(menu.hasInventoryProxy(), menu.hasExtensionTransferAddon(), menu.hasTransferAddon(),
-                menu.hasRedstoneAddon());
+                menu.hasRedstoneAddon(), menu.hasFluidProxy());
     }
 
     /**
@@ -96,11 +100,17 @@ public final class AddonPageRegistry {
 
     public static List<AddonPage> pages(boolean hasInventoryProxy, boolean hasExtensionTransferAddon,
             boolean hasTransferAddon, boolean hasRedstoneAddon) {
-        var pages = new ArrayList<AddonPage>(6);
+        return pages(hasInventoryProxy, hasExtensionTransferAddon, hasTransferAddon, hasRedstoneAddon, false);
+    }
+
+    public static List<AddonPage> pages(boolean hasInventoryProxy, boolean hasExtensionTransferAddon,
+            boolean hasTransferAddon, boolean hasRedstoneAddon, boolean hasFluidProxy) {
+        var pages = new ArrayList<AddonPage>(7);
         pages.add(PLUGINS);
         pages.add(WIRELESS);
         if (hasRedstoneAddon) pages.add(REDSTONE);
         if (hasInventoryProxy) pages.add(PROXY);
+        if (hasFluidProxy) pages.add(FLUID_PROXY);
         if (hasExtensionTransferAddon) pages.add(EXTENSION_TRANSFER);
         if (hasTransferAddon) pages.add(TRANSFER);
         return List.copyOf(pages);
@@ -127,6 +137,11 @@ public final class AddonPageRegistry {
     /** The Item Proxy page instance. */
     public static AddonPage proxyPage() {
         return PROXY;
+    }
+
+    /** The Fluid Proxy page instance, the only page of a placed 流体代理插件. */
+    public static AddonPage fluidProxyPage() {
+        return FLUID_PROXY;
     }
 
     /** The Extension Transfer page instance, the only page of a placed 扩展传输插件. */

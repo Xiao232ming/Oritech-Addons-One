@@ -6,6 +6,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -148,6 +149,48 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
         if (side != null) return side;
 
         return machine instanceof FluidProvider provider ? provider.getFluidLookup(null) : null;
+    }
+
+    /**
+     * The machine's <b>internal</b> fluid handler - every tank of the machine, not just the tanks its own
+     * external view offers - or {@code null} while there is none. This is what the fluid proxy addon proxies:
+     * like Oritech's inventory proxy addon it works on the machine's own storage, so an input tank can be
+     * emptied and an output tank can be filled through the proxy.
+     * <p>
+     * Oritech machines answer their external view with a {@link DelegatingResourceHandler} around the internal
+     * {@code FluidStacksResourceHandler} (see {@code InOutFluidStorage#getExternalAccess()}); the delegation is
+     * unwrapped here. A handler that is not such a delegation - for example a slot range view - is used as it
+     * is, which is the best answer available and still a working fluid handler.
+     */
+    @Nullable
+    public static ResourceHandler<FluidResource> machineInternalFluidStorage(BlockEntity owner) {
+        if (!(owner instanceof ExtensionAddonBlockEntity addon)) return null;
+        return internalFluidStorageAt(addon.getLevel(), addon.connectedMachinePos());
+    }
+
+    /**
+     * The internal fluid handler of the block at {@code machinePos}, or {@code null} while there is none.
+     * See {@link #machineInternalFluidStorage(BlockEntity)} for why the external view is unwrapped.
+     */
+    @Nullable
+    public static ResourceHandler<FluidResource> internalFluidStorageAt(@Nullable Level level, @Nullable BlockPos machinePos) {
+        var storage = machineFluidStorageAt(level, machinePos);
+        return unwrapFluidStorage(storage);
+    }
+
+    /**
+     * Unwraps NeoForge delegations until the real handler is reached. The unwrapping does not look at index
+     * conversions of the delegation: the result is the underlying storage in its own index space, which is
+     * exactly what the proxy needs (all of its tanks).
+     */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static ResourceHandler<FluidResource> unwrapFluidStorage(@Nullable ResourceHandler<FluidResource> storage) {
+        var current = storage;
+        while (current instanceof DelegatingResourceHandler<?> delegate) {
+            current = (ResourceHandler<FluidResource>) delegate.getDelegate();
+        }
+        return current;
     }
 
     /**

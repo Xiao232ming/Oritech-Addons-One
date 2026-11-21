@@ -17,11 +17,13 @@ import net.neoforged.neoforge.common.NeoForge;
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
 import io.github.xiao232ming.oritechaddonsone.client.page.ExtensionTransferPickerState;
+import io.github.xiao232ming.oritechaddonsone.client.page.FluidProxyState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ProxyPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferAddonState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferFaceState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferPickerState;
 import io.github.xiao232ming.oritechaddonsone.network.FilterNetworking;
+import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.ProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.TransferNetworking;
 
@@ -46,6 +48,9 @@ public class OritechAddonsOneClient {
         // the 过滤 page edits a filter the server owns, so the server sends back what it really holds after
         // every edit; routed here for the same reason, and the open page - if there is one - is what applies it
         FilterNetworking.setClientHandler(OritechAddonsOneClient::putFilterState);
+        // the Fluid Proxy page draws the machine's tanks from a server snapshot (the machine may be in an
+        // unloaded chunk), so the answer is routed to the page's cache
+        FluidProxyNetworking.setClientHandler(FluidProxyState::putTanks);
 
         // every client cache belongs to one world; when the client disconnects they have to go, or the next
         // world would read the previous one's maps under the same keys
@@ -66,6 +71,7 @@ public class OritechAddonsOneClient {
         ProxyPickerState.clear();
         ExtensionTransferPickerState.clear();
         TransferPickerState.clear();
+        FluidProxyState.clear();
     }
 
     /**
