@@ -163,20 +163,21 @@ public interface MachineAddonControllerMixin {
     }
 
     /**
-     * Re-applies the "a control unit is stored" flag of this mod's addons once the scan is complete.
+     * Re-applies the block state flags of this mod's addons once the scan is complete: "a control unit is
+     * stored" and "the acceptor overlay is drawn".
      * <p>
-     * The flag lives in the addon's synced block state (see
-     * {@code ExtensionAddonBlockEntity#refreshControlUnitStates}): {@code writeAddons} writes the state it
-     * captured when the scan started back onto the addon after letting it merge its plugins, so the value
-     * written during that merge does not survive and the flag has to be restored here - the one point
-     * after which nothing overwrites it again.
+     * The flags live in the addon's synced block state (see
+     * {@code ExtensionAddonBlockEntity#refreshSyncedFlags}): {@code writeAddons} writes the state it
+     * captured when the scan started back onto the addon after letting it merge its plugins, so the values
+     * written during that merge do not survive and the flags have to be restored here - the one point
+     * after which nothing overwrites them again.
      */
     @Inject(method = "initAddons(Lnet/minecraft/core/BlockPos;)V", at = @At("RETURN"))
-    private void oritechaddonsone$refreshControlUnitStates(CallbackInfo callback) {
+    private void oritechaddonsone$refreshSyncedFlags(CallbackInfo callback) {
         var controller = (MachineAddonController) (Object) this;
         var level = controller.getWorldForAddon();
         if (level == null || level.isClientSide()) return;
 
-        ExtensionAddonBlockEntity.refreshControlUnitStates(level, controller.getConnectedAddons());
+        ExtensionAddonBlockEntity.refreshSyncedFlags(level, controller.getConnectedAddons());
     }
 }

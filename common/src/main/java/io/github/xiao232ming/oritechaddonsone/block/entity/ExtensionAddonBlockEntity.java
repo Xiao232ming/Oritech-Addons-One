@@ -33,6 +33,9 @@ import rearth.oritech.api.fluid.FluidApi;
 import rearth.oritech.api.item.ItemApi;
 import rearth.oritech.block.base.entity.UpgradableGeneratorBlockEntity;
 import rearth.oritech.block.blocks.addons.MachineAddonBlock;
+import rearth.oritech.block.blocks.pipes.GenericPipeBlock;
+import rearth.oritech.block.blocks.pipes.energy.EnergyPipeBlock;
+import rearth.oritech.block.blocks.pipes.energy.EnergyPipeConnectionBlock;
 import rearth.oritech.init.BlockContent;
 import rearth.oritech.api.networking.NetworkedBlockEntity;
 import rearth.oritech.api.networking.SyncType;
@@ -122,6 +125,13 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      */
     @Nullable
     private BaseAddonData lastApplied;
+
+    /**
+     * True while {@link #updateEnergyInputState()} still has to run for a block that was loaded: neighbours
+     * are not reliably readable while the chunk is being loaded, so the flag is settled on the first tick
+     * afterwards. The tick itself only pays for this boolean until then.
+     */
+    private boolean energyInputRefreshPending;
 
     public ExtensionAddonBlockEntity(BlockPos pos, BlockState state) {
         this(OritechAddonsOne.EXTENSION_ADDON_ENTITY.get(), pos, state);
@@ -1252,6 +1262,72 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         return getBlockState().getBlock() instanceof ExtensionAddonBlock;
     }
 
+    /**
+     * True while the active acceptor plugin overlay has to be drawn on this block: an acceptor plugin is
+     * stored, the machine has taken this addon as one of its own, and an energy pipe is connected to it.
+     * <p>
+     * The pipe is read from its own block state rather than through the energy API: the overlay is meant to
+     * show where energy really comes in, and a pipe that only touches this block (a duct, or a side the
+     * player turned off with a wrench) feeds nothing.
+     */
+    private boolean showsEnergyInput() {
+        return hasAcceptorPlugin() && isMachineAddonUsed() && hasConnectedEnergyPipe();
+    }
+
+    /**
+     * True while an Oritech energy pipe is attached to one of this block's faces and connected towards it.
+     * The framed energy pipes and the pipe connection blocks are subclasses of these two, so they count as
+     * well; the ducts and the fluid/item pipes cannot connect to a machine and are therefore ignored.
+     */
+    private boolean hasConnectedEnergyPipe() {
+        if (level == null) return false;
+
+        for (var direction : Direction.values()) {
+            var pipePos = worldPosition.relative(direction);
+            var pipeState = level.getBlockState(pipePos);
+            if (!(pipeState.getBlock() instanceof GenericPipeBlock pipe)) continue;
+            if (!(pipe instanceof EnergyPipeBlock) && !(pipe instanceof EnergyPipeConnectionBlock)) continue;
+
+            var property = pipe.directionToProperty(direction.getOpposite());
+            if (pipeState.getValue(property) >= GenericPipeBlock.CONNECTION) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Mirrors {@link #showsEnergyInput()} into the block state, from where the model loader picks the
+     * acceptor overlay (see {@link ExtensionAddonBlock#ENERGY_INPUT}). Called wherever the flag can change:
+     * after a plugin was inserted or removed, after an addon scan of the machine, and after a neighbour of
+     * this block changed (a connecting or disconnecting pipe).
+     */
+    private void updateEnergyInputState() {
+        if (level == null || level.isClientSide()) return;
+
+        var state = getBlockState();
+        if (!state.hasProperty(ExtensionAddonBlock.ENERGY_INPUT)) return;
+
+        var shows = showsEnergyInput();
+        if (state.getValue(ExtensionAddonBlock.ENERGY_INPUT) != shows) {
+            level.setBlock(worldPosition, state.setValue(ExtensionAddonBlock.ENERGY_INPUT, shows), Block.UPDATE_ALL);
+        }
+    }
+
+    /** Re-reads the overlay flag, e.g. after the pipe next to this block connected or disconnected. */
+    public void refreshEnergyInput() {
+        updateEnergyInputState();
+    }
+
+    /**
+     * Settles the overlay flag once after the block was loaded, on the first server tick: while the chunk is
+     * being loaded its neighbours are not reliably readable yet, so {@link #loadAdditional} only raises the
+     * pending flag and every other tick pays for nothing but this check.
+     */
+    public void serverTickEnergyInput() {
+        if (!energyInputRefreshPending) return;
+        energyInputRefreshPending = false;
+        updateEnergyInputState();
+    }
+
     /** Block state property that mirrors {@link #hasRedstonePlugin()} (see {@link #updateControlUnitState()}). */
     protected BooleanProperty controlUnitProperty() {
         return ExtensionAddonBlock.HAS_CONTROL_UNIT;
@@ -1360,6 +1436,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         // Keep the synced block state and the machine's redstone state in sync. Doing it here covers
         // placement, world loads and plugin changes, because every addon scan ends up in this method.
         updateControlUnitState();
+        updateEnergyInputState();
         redstone.refreshSignal();
 
         // Plugins whose behaviour Oritech keys on the block type (quarry, silk touch, fluid, crop
@@ -1469,6 +1546,8 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         reconcileTransferModes();
         // keep the synced "has a control unit" state (and the machine) up to date right away
         updateControlUnitState();
+        // an inserted or removed acceptor plugin starts or ends the overlay (and the energy input itself)
+        updateEnergyInputState();
         serverTickRedstone();
         refreshController();
     }
@@ -1492,21 +1571,23 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
-     * Mirrors the stored control unit into the synced block state of every extension addon of a machine,
-     * once that machine's addon scan is complete.
+     * Re-applies the flags this mod mirrors into the synced block state of every extension addon of a
+     * machine - "a control unit is stored" ({@link #updateControlUnitState()}) and "the acceptor overlay is
+     * drawn" ({@link #updateEnergyInputState()}) - once that machine's addon scan is complete.
      * <p>
-     * The flag cannot be left to {@link #updateControlUnitState()} alone: Oritech's
+     * The flags cannot be left to the updates during the scan alone: Oritech's
      * {@code MachineAddonController#writeAddons} captures the addon's block state when the scan starts and
      * writes it back <em>after</em> the stats were merged in {@code gatherAddonStats} - i.e. after
-     * {@link #applyCombinedStats()} wrote the flag - so that write is thrown away and the state the block
-     * had before the scan survives. Re-applying the flag at the end of the scan is therefore the only
-     * point where it holds; it also repairs addons whose state was saved by an older version of this mod,
-     * where the block still carried the property's default {@code true}.
+     * {@link #applyCombinedStats()} wrote them - so that write is thrown away and the state the block
+     * had before the scan survives. Re-applying the flags at the end of the scan is therefore the only
+     * point where they hold; it also repairs addons whose state was saved by an older version of this mod,
+     * where the block still carried the default of a property.
      */
-    public static void refreshControlUnitStates(Level level, Iterable<BlockPos> addons) {
+    public static void refreshSyncedFlags(Level level, Iterable<BlockPos> addons) {
         for (var pos : addons) {
             if (level.getBlockEntity(pos) instanceof ExtensionAddonBlockEntity addon) {
                 addon.updateControlUnitState();
+                addon.updateEnergyInputState();
             }
         }
     }
@@ -1672,6 +1753,9 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         // read.
         if (level != null && !level.isClientSide()) {
             AnchorForceLoad.register(this);
+            // The chunks next to this one may not be loaded yet, so a pipe that decides the overlay flag is
+            // not readable here. The flag is therefore settled on the first server tick instead.
+            energyInputRefreshPending = true;
         }
 
         var counts = nbt.getIntArray("counts");
