@@ -44,6 +44,8 @@ import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.blocks.pipes.GenericPipeBlock;
 import rearth.oritech.block.blocks.pipes.energy.EnergyPipeBlock;
 import rearth.oritech.block.blocks.pipes.energy.EnergyPipeConnectionBlock;
+import rearth.oritech.block.blocks.pipes.energy.SuperConductorBlock;
+import rearth.oritech.block.blocks.pipes.energy.SuperConductorConnectionBlock;
 import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.block.entity.addons.RedstoneAddonBlockEntity.RedstoneMode;
 import rearth.oritech.block.entity.interaction.AddonSplicerBlockEntity;
@@ -1309,9 +1311,12 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     protected boolean isEnergyInputActive() {
-        return hasAcceptorPlugin()
-                && isMachineAddonUsed()
-                && getControllerEntity() instanceof MachineAddonController;
+        return isConnectedAcceptor() && getControllerEntity() instanceof MachineAddonController;
+    }
+
+    /** True while an acceptor plugin is stored and the machine has taken this addon as one of its own. */
+    private boolean isConnectedAcceptor() {
+        return hasAcceptorPlugin() && isMachineAddonUsed();
     }
 
     /** True while Oritech considers this block a connected addon (always false for the wireless ones). */
@@ -1326,30 +1331,34 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
-     * True while the active acceptor plugin overlay has to be drawn on this block: an acceptor plugin is
-     * stored, the machine has taken this addon as one of its own, and an energy pipe is connected to it.
+     * True while the active acceptor plugin overlay has to be drawn on this block: a connected acceptor
+     * plugin is stored and an energy cable is attached to one of its faces.
      * <p>
-     * The pipe is read from its own block state rather than through a capability: the overlay is meant to
-     * show where energy really comes in, and a pipe that only touches this block (a duct, or a side the
+     * The cable is read from its own block state rather than through a capability: the overlay is meant to
+     * show where energy really comes in, and a cable that only touches this block (a duct, or a side the
      * player turned off with a wrench) feeds nothing.
      */
     private boolean showsEnergyInput() {
-        return hasAcceptorPlugin() && isMachineAddonUsed() && hasConnectedEnergyPipe();
+        return isConnectedAcceptor() && hasConnectedEnergyCable();
     }
 
     /**
-     * True while an Oritech energy pipe is attached to one of this block's faces and connected towards it.
-     * The framed energy pipes and the pipe connection blocks are subclasses of these two, so they count as
-     * well; the ducts and the fluid/item pipes cannot connect to a machine and are therefore ignored.
+     * True while an Oritech energy cable is attached to one of this block's faces and connected towards it.
+     * The framed variants and the connection blocks of the energy pipes and superconductors are subclasses
+     * of these four, so they count as well; the ducts cannot connect to a machine, and the fluid/item pipes
+     * are no energy cables at all.
      */
-    private boolean hasConnectedEnergyPipe() {
+    private boolean hasConnectedEnergyCable() {
         if (level == null) return false;
 
         for (var direction : Direction.values()) {
             var pipePos = worldPosition.relative(direction);
             var pipeState = level.getBlockState(pipePos);
             if (!(pipeState.getBlock() instanceof GenericPipeBlock pipe)) continue;
-            if (!(pipe instanceof EnergyPipeBlock) && !(pipe instanceof EnergyPipeConnectionBlock)) continue;
+            if (!(pipe instanceof EnergyPipeBlock || pipe instanceof EnergyPipeConnectionBlock
+                    || pipe instanceof SuperConductorBlock || pipe instanceof SuperConductorConnectionBlock)) {
+                continue;
+            }
 
             var property = pipe.directionToProperty(direction.getOpposite());
             if (pipeState.getValue(property) >= GenericPipeBlock.CONNECTION) return true;
@@ -1361,7 +1370,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      * Mirrors {@link #showsEnergyInput()} into the block state, from where the model loader picks the
      * acceptor overlay (see {@link ExtensionAddonBlock#ENERGY_INPUT}). Called wherever the flag can change:
      * after a plugin was inserted or removed, after an addon scan of the machine, and after a neighbour of
-     * this block changed (a connecting or disconnecting pipe).
+     * this block changed (a connecting or disconnecting cable).
      */
     private void updateEnergyInputState() {
         if (level == null || level.isClientSide()) return;
@@ -1375,7 +1384,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         }
     }
 
-    /** Re-reads the overlay flag, e.g. after the pipe next to this block connected or disconnected. */
+    /** Re-reads the overlay flag, e.g. after the cable next to this block connected or disconnected. */
     public void refreshEnergyInput() {
         updateEnergyInputState();
     }
@@ -1383,7 +1392,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     /**
      * Settles the overlay flag once after the block was loaded, on the first server tick: while the chunk is
      * being loaded its neighbours are not reliably readable yet, so {@link #onLoad()} only raises the pending
-     * flag (see {@link #onLoad()}) and every other tick pays for nothing but this check.
+     * flag and every other tick pays for nothing but this check.
      */
     public void serverTickEnergyInput() {
         if (!energyInputRefreshPending) return;
