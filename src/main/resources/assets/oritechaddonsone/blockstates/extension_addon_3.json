@@ -280,7 +280,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 180
       }
@@ -293,7 +293,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90
       }
     },
@@ -305,7 +305,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 270
       }
@@ -318,7 +318,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 90
       }
@@ -330,7 +330,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "y": 180
       }
     },
@@ -341,7 +341,7 @@
         "energy_input": "true"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 180,
         "y": 180
       }

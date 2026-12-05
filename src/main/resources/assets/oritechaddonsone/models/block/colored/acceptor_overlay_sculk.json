@@ -1,0 +1,6 @@
+{
+  "parent": "oritechaddonsone:block/acceptor_overlay",
+  "textures": {
+    "0": "oritech:block/colored/machine_acceptor_addon_on_sculk"
+  }
+}

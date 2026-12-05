@@ -92,11 +92,14 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
 
     /**
      * True while the active acceptor plugin model is drawn on top of this block: an acceptor plugin is
-     * stored, the machine has taken this addon as one of its own, and an energy pipe is connected to it.
+     * stored, the machine has taken this addon as one of its own, and an energy cable is connected to it.
      * <p>
      * A block state for the same reason as {@link #HAS_CONTROL_UNIT}: the model loader picks the overlay
      * from the (synced) block state, while the plugin inventory it is derived from is not synced to the
      * client. The value is maintained by {@code ExtensionAddonBlockEntity#updateEnergyInputState()}.
+     * <p>
+     * The overlay itself is {@code oritechaddonsone:block/acceptor_overlay}: Oritech's acceptor addon model
+     * cut down to the part this block's slab does not cover, so only what can be seen is drawn.
      */
     public static final BooleanProperty ENERGY_INPUT = BooleanProperty.create("energy_input");
 

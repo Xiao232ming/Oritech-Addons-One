@@ -2673,7 +2673,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 180
       }
@@ -2687,7 +2687,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90
       }
     },
@@ -2700,7 +2700,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 270
       }
@@ -2714,7 +2714,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 90,
         "y": 90
       }
@@ -2727,7 +2727,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "y": 180
       }
     },
@@ -2739,7 +2739,7 @@
         "color": "orange"
       },
       "apply": {
-        "model": "oritech:block/machine_acceptor_addon_on",
+        "model": "oritechaddonsone:block/acceptor_overlay",
         "x": 180,
         "y": 180
       }
@@ -2753,7 +2753,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "x": 90,
         "y": 180
       }
@@ -2767,7 +2767,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "x": 90
       }
     },
@@ -2780,7 +2780,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "x": 90,
         "y": 270
       }
@@ -2794,7 +2794,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "x": 90,
         "y": 90
       }
@@ -2807,7 +2807,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "y": 180
       }
     },
@@ -2819,7 +2819,7 @@
         "color": "diamond"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_diamond",
         "x": 180,
         "y": 180
       }
@@ -2833,7 +2833,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "x": 90,
         "y": 180
       }
@@ -2847,7 +2847,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "x": 90
       }
     },
@@ -2860,7 +2860,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "x": 90,
         "y": 270
       }
@@ -2874,7 +2874,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "x": 90,
         "y": 90
       }
@@ -2887,7 +2887,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "y": 180
       }
     },
@@ -2899,7 +2899,7 @@
         "color": "camo"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_camo",
         "x": 180,
         "y": 180
       }
@@ -2913,7 +2913,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "x": 90,
         "y": 180
       }
@@ -2927,7 +2927,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "x": 90
       }
     },
@@ -2940,7 +2940,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "x": 90,
         "y": 270
       }
@@ -2954,7 +2954,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "x": 90,
         "y": 90
       }
@@ -2967,7 +2967,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "y": 180
       }
     },
@@ -2979,7 +2979,7 @@
         "color": "fluxite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_fluxite",
         "x": 180,
         "y": 180
       }
@@ -2993,7 +2993,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "x": 90,
         "y": 180
       }
@@ -3007,7 +3007,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "x": 90
       }
     },
@@ -3020,7 +3020,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "x": 90,
         "y": 270
       }
@@ -3034,7 +3034,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "x": 90,
         "y": 90
       }
@@ -3047,7 +3047,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "y": 180
       }
     },
@@ -3059,7 +3059,7 @@
         "color": "white"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_white",
         "x": 180,
         "y": 180
       }
@@ -3073,7 +3073,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "x": 90,
         "y": 180
       }
@@ -3087,7 +3087,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "x": 90
       }
     },
@@ -3100,7 +3100,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "x": 90,
         "y": 270
       }
@@ -3114,7 +3114,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "x": 90,
         "y": 90
       }
@@ -3127,7 +3127,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "y": 180
       }
     },
@@ -3139,7 +3139,7 @@
         "color": "industrial"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_industrial",
         "x": 180,
         "y": 180
       }
@@ -3153,7 +3153,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "x": 90,
         "y": 180
       }
@@ -3167,7 +3167,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "x": 90
       }
     },
@@ -3180,7 +3180,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "x": 90,
         "y": 270
       }
@@ -3194,7 +3194,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "x": 90,
         "y": 90
       }
@@ -3207,7 +3207,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "y": 180
       }
     },
@@ -3219,7 +3219,7 @@
         "color": "netherite"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_netherite",
         "x": 180,
         "y": 180
       }
@@ -3233,7 +3233,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "x": 90,
         "y": 180
       }
@@ -3247,7 +3247,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "x": 90
       }
     },
@@ -3260,7 +3260,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "x": 90,
         "y": 270
       }
@@ -3274,7 +3274,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "x": 90,
         "y": 90
       }
@@ -3287,7 +3287,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "y": 180
       }
     },
@@ -3299,7 +3299,7 @@
         "color": "redstone"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_redstone",
         "x": 180,
         "y": 180
       }
@@ -3313,7 +3313,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "x": 90,
         "y": 180
       }
@@ -3327,7 +3327,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "x": 90
       }
     },
@@ -3340,7 +3340,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "x": 90,
         "y": 270
       }
@@ -3354,7 +3354,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "x": 90,
         "y": 90
       }
@@ -3367,7 +3367,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "y": 180
       }
     },
@@ -3379,7 +3379,7 @@
         "color": "sculk"
       },
       "apply": {
-        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "model": "oritechaddonsone:block/colored/acceptor_overlay_sculk",
         "x": 180,
         "y": 180
       }
