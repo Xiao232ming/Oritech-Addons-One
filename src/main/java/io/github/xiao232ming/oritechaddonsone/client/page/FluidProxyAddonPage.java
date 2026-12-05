@@ -189,7 +189,7 @@ public final class FluidProxyAddonPage implements AddonPage {
             centered(graphics, font, panelX, panelY,
                     Component.translatable("gui.oritechaddonsone.fluid_proxy.no_machine"));
         } else {
-            drawGauges(graphics, menu, face, view, panelX, panelY, mouseX, mouseY);
+            drawGauges(graphics, menu, face, view, placed, panelX, panelY, mouseX, mouseY);
             prompt(graphics, font, panelX, panelY);
         }
 
@@ -217,7 +217,8 @@ public final class FluidProxyAddonPage implements AddonPage {
      * gets a light wash.
      */
     private void drawGauges(GuiGraphicsExtractor graphics, ExtensionAddonMenu menu, int face,
-            FluidProxyState.TankView view, int panelX, int panelY, double mouseX, double mouseY) {
+            FluidProxyState.TankView view, AddonPickerPanel.Placed placed, int panelX, int panelY,
+            double mouseX, double mouseY) {
         var selected = selectedTank(menu, face);
 
         for (var gauge : view.gauges()) {
@@ -235,7 +236,7 @@ public final class FluidProxyAddonPage implements AddonPage {
                 graphics.fill(x - 1, y + gauge.height(), x + gauge.width() + 1, y + gauge.height() + 1, 0xFF1E8C4C);
                 graphics.fill(x - 1, y, x, y + gauge.height(), 0xFF2ECC71);
                 graphics.fill(x + gauge.width(), y, x + gauge.width() + 1, y + gauge.height(), 0xFF1E8C4C);
-            } else if (isOverGauge(gauge, panelX, panelY, mouseX, mouseY)) {
+            } else if (isOverGauge(gauge, placed.innerX(), placed.innerY(), mouseX, mouseY)) {
                 graphics.fill(x, y, x + gauge.width(), y + gauge.height(), 0x33FFFFFF);
             }
         }
