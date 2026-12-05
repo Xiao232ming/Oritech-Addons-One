@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -20,8 +21,9 @@ import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
+import rearth.oritech.client.ui.OritechMachineScreen;
 
-import io.github.xiao232ming.oritechaddonsone.block.entity.FluidTankInfo;
+import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
 import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
 import io.github.xiao232ming.oritechaddonsone.client.FaceTextures;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
@@ -32,20 +34,25 @@ import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
  * <p>
  * It serves both uses the plugin has:
  * <ul>
- *     <li><b>placed plugin</b> - the page <em>is</em> the screen. A 176x100 panel (the size of Oritech's own
- *     inventory proxy screen) shows the machine's tanks, and a click picks the one tank every face of the
+ *     <li><b>placed plugin</b> - the page <em>is</em> the screen: the machine's own GUI, with its fluid
+ *     tanks in the gauges the machine draws them in, and a click picks the one tank every face of the
  *     plugin proxies (see {@code FluidProxyAddonBlockEntity}),</li>
  *     <li><b>inside an Extension Addon</b> - the same cube net as the Item Proxy page, one tank per face:
- *     a left click on a face opens the tank picker for that face, a right click clears it, and the counter
- *     reads configured faces out of the stored fluid proxy addons.</li>
+ *     a left click on a face opens the machine's tank page for that face, a right click clears it, and the
+ *     counter reads configured faces out of the stored fluid proxy addons.</li>
  * </ul>
- * The tanks are a server snapshot ({@code FluidProxyNetworking.RequestTanks}), because the machine may be in
- * a chunk the client has not loaded. Each cell is drawn with Oritech's own
- * {@link FluidDisplayWidget#renderGauge}, so its fluid colour, fill level and frame look exactly like the
- * tank gauges elsewhere in Oritech. The page never reads the machine's block entity, never sends during
- * render (the snapshot is refreshed from the screen's container tick; see {@link FluidProxyState#tick}) and
- * never stores a binding itself - a click only sends the packet, and the server's data slot paints the
- * selection.
+ * <b>The picker is the machine's GUI, not a grid of our own.</b> It is the top band of Oritech's machine
+ * screen - the same background texture and the same tank gauges, at the coordinates the machine's screen
+ * handler passes to {@code DisplayDataSource.CreateFluid} (see {@link MachineTankLayout}) - so a tank sits
+ * where the player knows it from the machine's own screen and looks exactly like it, down to Oritech's
+ * gauge frame ({@link FluidDisplayWidget#renderGauge}). Below that band sits the usual prompt line; the
+ * block's item is the panel's title icon, as on the Item Proxy page.
+ * <p>
+ * The tanks themselves are a server snapshot ({@code FluidProxyNetworking.RequestTanks}) - together with
+ * their gauges, because only the server side of this addon can resolve the machine - so the page never
+ * reads the machine's block entity, never sends during render (the snapshot is refreshed from the screen's
+ * container tick; see {@link FluidProxyState#tick}) and never stores a binding itself: a click only sends
+ * the packet, and the server's data slot paints the selection.
  */
 public final class FluidProxyAddonPage implements AddonPage {
 
@@ -58,23 +65,25 @@ public final class FluidProxyAddonPage implements AddonPage {
     private static final Identifier ICON =
             Identifier.fromNamespaceAndPath("oritechaddonsone", "textures/block/tank_addon.png");
 
-    // ------------------------------------------------------------------ tank grid
+    /**
+     * Height of the machine GUI the picker repaints: everything above the player inventory of Oritech's
+     * machine screens. {@code OritechScreenHandler} starts the player inventory at Y 84, so the machine's
+     * own tanks and slots all live in these first 84 pixels - the page copies exactly that band out of
+     * {@link OritechMachineScreen#BACKGROUND} and puts the prompt line underneath it.
+     */
+    public static final int MACHINE_BAND = 84;
 
-    /** Columns and rows of the tank grid: eight by four, thirty-two tanks. */
-    private static final int COLUMNS = 8;
-    private static final int ROWS = 4;
-    /** Size of one tank cell and the gap between cells. */
-    private static final int CELL = 16;
-    private static final int GAP = 2;
-    /** Width and height of the whole grid, and its position inside the 176x100 panel. */
-    private static final int GRID_WIDTH = COLUMNS * CELL + (COLUMNS - 1) * GAP;
-    private static final int GRID_HEIGHT = ROWS * CELL + (ROWS - 1) * GAP;
-    private static final int GRID_X = (AddonPickerPanel.WIDTH - GRID_WIDTH) / 2;
-    private static final int GRID_Y = 6;
-    /** Number of tanks the grid can show; a machine with more only shows its first thirty-two. */
-    private static final int MAX_TANKS = COLUMNS * ROWS;
+    /** Height of the prompt line below the machine band, inside the picker panel. */
+    private static final int PROMPT_BAND = AddonPickerPanel.HEIGHT - MACHINE_BAND;
 
-    /** Frame drawn around the modal panel, so Oritech's light panel reads against our light grey body. */
+    /**
+     * Height of {@link OritechMachineScreen#BACKGROUND}: Oritech's {@code gui_base.png} is 176x166, which
+     * is also the size it passes to its widget screens. Only the top {@link #MACHINE_BAND} pixels of it are
+     * drawn; the rest is the player inventory area, which belongs to this GUI and not to the machine.
+     */
+    private static final int MACHINE_GUI_HEIGHT = 166;
+
+    /** Frame drawn around the picker panel, so the machine's light GUI reads against our panel body. */
     private static final int PANEL_FRAME = 2;
 
     // ------------------------------------------------------------------ page
@@ -101,7 +110,7 @@ public final class FluidProxyAddonPage implements AddonPage {
             double mouseX, double mouseY) {
         var menu = context.menu();
 
-        // A placed plugin has exactly this page, so there is no net: the tank panel is the whole content.
+        // A placed plugin has exactly this page, so there is no net: the machine's GUI is the whole content.
         if (menu.fluidProxyOnly()) {
             drawTankPanel(context, graphics, menu, FluidProxyState.PLACED_PLUGIN, mouseX, mouseY, false);
             return;
@@ -143,11 +152,12 @@ public final class FluidProxyAddonPage implements AddonPage {
     }
 
     /**
-     * Draws the tank panel: Oritech's own 176x100 bedrock panel with the machine's tanks as gauges.
+     * Draws the picker: the machine's own GUI band with its tank gauges, the prompt line below it, and the
+     * title icon above it.
      * <p>
      * In the Extension Addon's page this is a modal step over the net (a dark backdrop is painted first);
-     * for a placed plugin it is the whole page. The panel is placed by {@link AddonPickerPanel#place}, so it
-     * keeps the same position and size Oritech's own inventory proxy screen would have.
+     * for a placed plugin it is the whole page. The panel is placed by {@link AddonPickerPanel#place}, so
+     * it keeps the same position and size Oritech's own inventory proxy screen would have.
      */
     private void drawTankPanel(AddonPageContext context, GuiGraphicsExtractor graphics, ExtensionAddonMenu menu,
             int face, double mouseX, double mouseY, boolean modal) {
@@ -164,57 +174,69 @@ public final class FluidProxyAddonPage implements AddonPage {
         new SurfaceWidget(panelX - PANEL_FRAME, panelY - PANEL_FRAME,
                 AddonPickerPanel.WIDTH + 2 * PANEL_FRAME, AddonPickerPanel.HEIGHT + 2 * PANEL_FRAME,
                 OritechSurface.PANEL_DARK).render(graphics, 0, 0, 0f);
-        new SurfaceWidget(panelX, panelY, AddonPickerPanel.WIDTH, AddonPickerPanel.HEIGHT, OritechSurface.PANEL)
+
+        drawMachineBand(graphics, panelX, panelY);
+
+        // the prompt line lives in the band below the machine GUI, on Oritech's own light panel
+        new SurfaceWidget(panelX, panelY + MACHINE_BAND, AddonPickerPanel.WIDTH, PROMPT_BAND, OritechSurface.PANEL)
                 .render(graphics, 0, 0, 0f);
 
-        header(graphics, context, menu, placed);
-
-        var tanks = FluidProxyState.tanks(menu.position());
-        if (tanks == null) {
+        var view = FluidProxyState.view(menu.position());
+        if (view == null) {
             centered(graphics, font, panelX, panelY,
                     Component.translatable("gui.oritechaddonsone.fluid_proxy.loading"));
-            return;
-        }
-        if (tanks.isEmpty()) {
+        } else if (view.tanks().isEmpty()) {
             centered(graphics, font, panelX, panelY,
                     Component.translatable("gui.oritechaddonsone.fluid_proxy.no_machine"));
-            return;
+        } else {
+            drawGauges(graphics, menu, face, view, panelX, panelY, mouseX, mouseY);
+            prompt(graphics, font, panelX, panelY);
         }
 
-        drawTanks(context, graphics, menu, face, placed, tanks, mouseX, mouseY);
-        prompt(graphics, font, panelX, panelY, Component.translatable("gui.oritechaddonsone.fluid_proxy.prompt"));
+        header(graphics, context, menu, placed);
     }
 
     /**
-     * The tank gauges, one per cell. Every cell is both drawn and hit tested from the same rectangle, so
-     * "what the player sees is what the player clicks".
+     * The machine's GUI band: the first {@link #MACHINE_BAND} pixels of Oritech's machine screen
+     * background, drawn 1:1 so the machine's own tanks land on their own coordinates.
      */
-    private void drawTanks(AddonPageContext context, GuiGraphicsExtractor graphics, ExtensionAddonMenu menu,
-            int face, AddonPickerPanel.Placed placed, List<FluidTankInfo> tanks, double mouseX, double mouseY) {
+    private static void drawMachineBand(GuiGraphicsExtractor graphics, int panelX, int panelY) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED, OritechMachineScreen.BACKGROUND,
+                panelX, panelY, 0, 0,
+                AddonPickerPanel.WIDTH, MACHINE_BAND, AddonPickerPanel.WIDTH, MACHINE_BAND,
+                AddonPickerPanel.WIDTH, MACHINE_GUI_HEIGHT);
+    }
+
+    /**
+     * The machine's tanks, each at the rectangle its own GUI draws it in. The fluid, its colour and its
+     * fill level come straight from Oritech's {@link FluidDisplayWidget#renderGauge}, so a gauge is pixel
+     * for pixel the one the machine's screen shows.
+     * <p>
+     * The tank the open face proxies is framed in green (the same marker a configured face uses on the
+     * net), so the page shows what is configured before the player changes it; the tank under the mouse
+     * gets a light wash.
+     */
+    private void drawGauges(GuiGraphicsExtractor graphics, ExtensionAddonMenu menu, int face,
+            FluidProxyState.TankView view, int panelX, int panelY, double mouseX, double mouseY) {
         var selected = selectedTank(menu, face);
-        int shown = Math.min(tanks.size(), MAX_TANKS);
 
-        for (int index = 0; index < shown; index++) {
-            int x = placed.innerX() + GRID_X + (index % COLUMNS) * (CELL + GAP);
-            int y = placed.innerY() + GRID_Y + (index / COLUMNS) * (CELL + GAP);
-            var tank = tanks.get(index);
+        for (var gauge : view.gauges()) {
+            if (gauge.tank() < 0 || gauge.tank() >= view.tanks().size()) continue;
 
-            FluidDisplayWidget.renderGauge(graphics, context.screenX(x), context.screenY(y), CELL, CELL,
+            int x = panelX + gauge.x();
+            int y = panelY + gauge.y();
+            var tank = view.tanks().get(gauge.tank());
+
+            FluidDisplayWidget.renderGauge(graphics, x, y, gauge.width(), gauge.height(),
                     tank.fillRatio(), tank.stack());
 
-            if (selected != null && selected == index) {
-                // the same green frame the Item Proxy page gives a configured face
-                graphics.fill(context.screenX(x - 1), context.screenY(y - 1),
-                        context.screenX(x + CELL + 1), context.screenY(y), 0xFF2ECC71);
-                graphics.fill(context.screenX(x - 1), context.screenY(y + CELL),
-                        context.screenX(x + CELL + 1), context.screenY(y + CELL + 1), 0xFF2ECC71);
-                graphics.fill(context.screenX(x - 1), context.screenY(y),
-                        context.screenX(x), context.screenY(y + CELL), 0xFF2ECC71);
-                graphics.fill(context.screenX(x + CELL), context.screenY(y),
-                        context.screenX(x + CELL + 1), context.screenY(y + CELL), 0xFF2ECC71);
-            } else if (isOverTank(placed, index, mouseX, mouseY)) {
-                graphics.fill(context.screenX(x), context.screenY(y),
-                        context.screenX(x + CELL), context.screenY(y + CELL), 0x33FFFFFF);
+            if (selected != null && selected == gauge.tank()) {
+                graphics.fill(x - 1, y - 1, x + gauge.width() + 1, y, 0xFF2ECC71);
+                graphics.fill(x - 1, y + gauge.height(), x + gauge.width() + 1, y + gauge.height() + 1, 0xFF1E8C4C);
+                graphics.fill(x - 1, y, x, y + gauge.height(), 0xFF2ECC71);
+                graphics.fill(x + gauge.width(), y, x + gauge.width() + 1, y + gauge.height(), 0xFF1E8C4C);
+            } else if (isOverGauge(gauge, panelX, panelY, mouseX, mouseY)) {
+                graphics.fill(x, y, x + gauge.width(), y + gauge.height(), 0x33FFFFFF);
             }
         }
     }
@@ -236,20 +258,19 @@ public final class FluidProxyAddonPage implements AddonPage {
         return value < 0 ? null : value;
     }
 
-    /** The panel of the opened tank picker, in panel relative coordinates. */
-    private static void prompt(GuiGraphicsExtractor graphics, Font font, int panelX, int panelY,
-            Component text) {
-        var string = text.getString();
+    /** The prompt of the picker, centred in the band below the machine GUI. */
+    private static void prompt(GuiGraphicsExtractor graphics, Font font, int panelX, int panelY) {
+        var string = Component.translatable("gui.oritechaddonsone.fluid_proxy.prompt").getString();
         graphics.text(font, string, panelX + (AddonPickerPanel.WIDTH - font.width(string)) / 2,
-                panelY + AddonPickerPanel.PROMPT_Y, AddonPanelStyle.PANEL_TEXT, false);
+                panelY + MACHINE_BAND + (PROMPT_BAND - 8) / 2, AddonPanelStyle.PANEL_TEXT, false);
     }
 
-    /** One centred line of the panel, for the loading and "no machine" states. */
+    /** One centred line of the machine band, for the loading and "no machine" states. */
     private static void centered(GuiGraphicsExtractor graphics, Font font, int panelX, int panelY,
             Component text) {
         var string = text.getString();
         graphics.text(font, string, panelX + (AddonPickerPanel.WIDTH - font.width(string)) / 2,
-                panelY + (AddonPickerPanel.HEIGHT - 8) / 2, AddonPanelStyle.PANEL_TEXT, false);
+                panelY + (MACHINE_BAND - 8) / 2, AddonPanelStyle.PANEL_TEXT, false);
     }
 
     /** The plugin's own item as the panel's title icon, like Oritech's widget screens. */
@@ -289,7 +310,7 @@ public final class FluidProxyAddonPage implements AddonPage {
                 FluidProxyState.close();
                 return true;
             }
-            if (!isOverAnyTank(placed, mouseX, mouseY)) {
+            if (!isOverAnyGauge(placed, menu, mouseX, mouseY)) {
                 FluidProxyState.close();
                 return true;
             }
@@ -321,8 +342,8 @@ public final class FluidProxyAddonPage implements AddonPage {
     /** Binds the clicked tank to the given face (or to the placed plugin), or clears it on a right click. */
     private boolean handleTankClick(ExtensionAddonMenu menu, int face, AddonPickerPanel.Placed placed,
             double mouseX, double mouseY, int button) {
-        var index = tankAt(placed, mouseX, mouseY);
-        if (index == null) return false;
+        var tank = tankAt(placed, menu, mouseX, mouseY);
+        if (tank == null) return false;
 
         var current = selectedTank(menu, face);
         if (button == 1) {
@@ -333,10 +354,10 @@ public final class FluidProxyAddonPage implements AddonPage {
             return true;
         }
 
-        if (current != null && current == index) return true;
+        if (current != null && current.equals(tank)) return true;
 
-        FluidProxyState.select(index);
-        send(new FluidProxyNetworking.BindTank(menu.position(), face, index));
+        FluidProxyState.select(tank);
+        send(new FluidProxyNetworking.BindTank(menu.position(), face, tank));
         return true;
     }
 
@@ -346,34 +367,42 @@ public final class FluidProxyAddonPage implements AddonPage {
         var placed = AddonPickerPanel.place(context);
 
         if (!menu.fluidProxyOnly() && !FluidProxyState.isOpen(menu.position())) return List.of();
-        if (!menu.fluidProxyOnly() && !isOverAnyTank(placed, mouseX, mouseY)) return List.of();
+        if (!menu.fluidProxyOnly() && !isOverAnyGauge(placed, menu, mouseX, mouseY)) return List.of();
 
-        var index = tankAt(placed, mouseX, mouseY);
-        var tanks = FluidProxyState.tanks(menu.position());
-        if (index == null || tanks == null || index >= tanks.size()) return List.of();
+        var tank = tankAt(placed, menu, mouseX, mouseY);
+        var view = FluidProxyState.view(menu.position());
+        if (tank == null || view == null || tank >= view.tanks().size()) return List.of();
 
-        return List.of(DisplayDataSource.getFluidTooltip(tanks.get(index).stack()));
+        return List.of(DisplayDataSource.getFluidTooltip(view.tanks().get(tank).stack()));
     }
 
     // ------------------------------------------------------------------ helpers
 
-    /** Tank index under the mouse, or {@code null} while it is not on a drawn cell. */
+    /** Tank index under the mouse, or {@code null} while it is not on a drawn gauge. */
     @Nullable
-    private static Integer tankAt(AddonPickerPanel.Placed placed, double mouseX, double mouseY) {
-        for (int index = 0; index < MAX_TANKS; index++) {
-            if (isOverTank(placed, index, mouseX, mouseY)) return index;
+    private static Integer tankAt(AddonPickerPanel.Placed placed, ExtensionAddonMenu menu,
+            double mouseX, double mouseY) {
+        var view = FluidProxyState.view(menu.position());
+        if (view == null) return null;
+
+        for (var gauge : view.gauges()) {
+            if (gauge.tank() >= 0 && gauge.tank() < view.tanks().size()
+                    && isOverGauge(gauge, placed.innerX(), placed.innerY(), mouseX, mouseY)) {
+                return gauge.tank();
+            }
         }
         return null;
     }
 
-    private static boolean isOverAnyTank(AddonPickerPanel.Placed placed, double mouseX, double mouseY) {
-        return tankAt(placed, mouseX, mouseY) != null;
+    private static boolean isOverAnyGauge(AddonPickerPanel.Placed placed, ExtensionAddonMenu menu,
+            double mouseX, double mouseY) {
+        return tankAt(placed, menu, mouseX, mouseY) != null;
     }
 
-    private static boolean isOverTank(AddonPickerPanel.Placed placed, int index, double mouseX, double mouseY) {
-        int x = placed.innerX() + GRID_X + (index % COLUMNS) * (CELL + GAP);
-        int y = placed.innerY() + GRID_Y + (index / COLUMNS) * (CELL + GAP);
-        return mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL;
+    /** True while a panel relative position is on the given gauge; the gauge's own coordinates are GUI ones. */
+    private static boolean isOverGauge(MachineTankLayout.Gauge gauge, int panelX, int panelY,
+            double mouseX, double mouseY) {
+        return gauge.contains(mouseX - panelX, mouseY - panelY);
     }
 
     /** Sends a packet to the server; the page is client only, so this is its one way to talk back. */

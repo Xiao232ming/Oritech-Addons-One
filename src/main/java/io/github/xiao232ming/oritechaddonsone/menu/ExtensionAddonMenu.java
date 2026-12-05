@@ -772,12 +772,6 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
         return fluidProxyTankSlot.get() - 1;
     }
 
-    /** Shows a just-clicked tank immediately, before the server's data slot answers. */
-    public void previewSelectedFluidProxyTank(int tank) {
-        if (!clientSide) return;
-        syncedFluidProxyTank = tank + 1;
-    }
-
     /**
      * Faces of this block a placed transfer addon hangs on, as a bitmask over {@link Direction#values()}; the
      * page draws its gold border from this. Read from the block entity's container data slot, so the client

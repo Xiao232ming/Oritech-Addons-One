@@ -490,6 +490,17 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
+     * The GUI gauges of the machine's tanks, in tank order: the rectangles the machine's own GUI draws its
+     * fluid bars in (see {@link MachineTankLayout}). Sent to the client with the tank snapshot, because the
+     * page repaints the machine's GUI and those coordinates are not part of the tank data.
+     */
+    public List<MachineTankLayout.Gauge> fluidTankLayout() {
+        var storage = MachineFaceStorage.machineInternalFluidStorage(this);
+        if (storage == null) return List.of();
+        return MachineTankLayout.of(level, connectedMachinePos(), storage.size());
+    }
+
+    /**
      * Points one face at one tank of the machine. Refused while the face is not configurable: there has to
      * be a free fluid proxy addon for it, or the face was already configured before, and the tank has to
      * exist in the machine right now.

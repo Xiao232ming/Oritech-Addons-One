@@ -3,12 +3,14 @@ package io.github.xiao232ming.oritechaddonsone.client.page;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 
 /**
- * Geometry of the modal configuration page both item pages open over the panel: Oritech's own inventory proxy
- * screen, a 176x100 bedrock panel with the block's item as a 28x28 title icon above it.
+ * Geometry of the modal configuration page the item proxy, the extension transfer and the fluid proxy
+ * pages open over the panel: Oritech's own inventory proxy screen, a 176x100 bedrock panel with the
+ * block's item as a 28x28 title icon above it.
  * <p>
- * The Item Proxy page fills it with the machine's GUI slots and the Extension Transfer page with the three
- * transfer modes, but the page itself - its size, the prompt line Oritech puts at y 85, and the way it is
- * kept inside our panel - is the same, so it is defined once here.
+ * The Item Proxy page fills it with the machine's GUI slots, the Extension Transfer page with the three
+ * transfer modes and the Fluid Proxy page with the machine's own GUI band and its tank gauges, but the page
+ * itself - its size, the prompt line Oritech puts at y 85, and the way it is kept inside our panel - is the
+ * same, so it is defined once here.
  */
 public final class AddonPickerPanel {
 

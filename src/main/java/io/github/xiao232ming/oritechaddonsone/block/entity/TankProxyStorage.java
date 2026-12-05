@@ -7,8 +7,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-import org.jetbrains.annotations.Nullable;
-
 import rearth.oritech.api.transfer.fluid.DelegatingFluidStorage;
 
 /**
@@ -73,20 +71,4 @@ public final class TankProxyStorage extends DelegatingFluidStorage {
         return super.extract(index, resource, amount, transaction);
     }
 
-    /** Selected tank index, or {@code -1} while none is selected. */
-    public int selectedTank() {
-        return tank.getAsInt();
-    }
-
-    /** True while the machine behind this storage currently has a tank at the given index. */
-    public boolean hasTank(int index) {
-        var storage = backingStorage.get();
-        return storage != null && index >= 0 && index < storage.size();
-    }
-
-    /** The backing machine storage, or {@code null} while the machine cannot be resolved. */
-    @Nullable
-    public ResourceHandler<FluidResource> backing() {
-        return backingStorage.get();
-    }
 }
