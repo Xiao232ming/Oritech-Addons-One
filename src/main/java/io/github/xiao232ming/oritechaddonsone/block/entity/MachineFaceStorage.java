@@ -19,6 +19,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.transfer.fluid.FluidProvider;
+import rearth.oritech.block.entity.processing.RefineryBlockEntity;
 import rearth.oritech.api.transfer.item.DelegatingInventoryStorage;
 import rearth.oritech.api.transfer.item.ItemProvider;
 import rearth.oritech.util.MachineAddonController;
@@ -58,6 +59,13 @@ import io.github.xiao232ming.oritechaddonsone.Config;
  * {@code ExtensionTransferAddonBlockEntity#serverTickTransfer}) with the very same logic a face of this block uses.
  */
 public final class MachineFaceStorage extends DelegatingInventoryStorage {
+
+    /**
+     * Tanks of the refinery that are always there: the input tank and the machine's own output tank. Its two
+     * chamber tanks come on top of these while their chamber modules are installed (see
+     * {@code RefineryBlockEntity#getModuleCount()}).
+     */
+    private static final int REFINERY_OWN_TANKS = 2;
 
     /**
      * How many items automation moves per face and tick, <b>per direction</b> - read from the config
@@ -203,6 +211,15 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
             if (tank == null || tank == whole) continue;
             tanks.add(tank);
         }
+
+        // The refinery lists its two chamber tanks whether or not the chambers are built; only the
+        // installed ones are tanks of the machine (see RefineryBlockEntity#getModuleCount), so removing a
+        // chamber must remove it from the page instead of leaving a tank that cannot be used.
+        if (machine instanceof RefineryBlockEntity refinery) {
+            var installed = Math.min(tanks.size(), REFINERY_OWN_TANKS + refinery.getModuleCount());
+            return new ArrayList<>(tanks.subList(0, installed));
+        }
+
         return tanks;
     }
 
