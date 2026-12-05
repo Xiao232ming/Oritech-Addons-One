@@ -466,7 +466,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      * Used to refuse a binding the server cannot honour and to report what the picker may show.
      */
     public int fluidProxyTankCount() {
-        var storage = MachineFaceStorage.machineInternalFluidStorage(this);
+        var storage = MachineFaceStorage.machineProxyFluidStorage(this);
         return storage == null ? 0 : storage.size();
     }
 
@@ -476,7 +476,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      * read the machine itself.
      */
     public List<FluidTankInfo> fluidTankSnapshot() {
-        var storage = MachineFaceStorage.machineInternalFluidStorage(this);
+        var storage = MachineFaceStorage.machineProxyFluidStorage(this);
         if (storage == null) return List.of();
 
         var tanks = new ArrayList<FluidTankInfo>(storage.size());
@@ -495,7 +495,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      * page repaints the machine's GUI and those coordinates are not part of the tank data.
      */
     public List<MachineTankLayout.Gauge> fluidTankLayout() {
-        var storage = MachineFaceStorage.machineInternalFluidStorage(this);
+        var storage = MachineFaceStorage.machineProxyFluidStorage(this);
         if (storage == null) return List.of();
         return MachineTankLayout.of(level, connectedMachinePos(), storage.size());
     }
@@ -546,7 +546,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         var changed = false;
         // a chunk that is not loaded right now tells nothing about the machine's tanks, so only an
         // resolved machine is allowed to invalidate bindings
-        var storage = MachineFaceStorage.machineInternalFluidStorage(this);
+        var storage = MachineFaceStorage.machineProxyFluidStorage(this);
         if (storage != null) {
             var tankCount = storage.size();
             for (var entry : List.copyOf(fluidProxyFaces.entries().entrySet())) {

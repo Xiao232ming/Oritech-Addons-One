@@ -20,7 +20,7 @@ import rearth.oritech.api.transfer.fluid.DelegatingFluidStorage;
  *     and moves fluid in that direction. The machine's external fluid view is used, exactly as before, because
  *     a transfer face is the machine's normal connection to the outside world.</li>
  *     <li><b>proxy</b> - the face is bound to one tank on the Fluid Proxy page and offers only that tank. It
- *     works on the machine's <b>internal</b> tanks (see {@link MachineFaceStorage#machineInternalFluidStorage})
+ *     works on the machine's own tanks (see {@link MachineFaceStorage#machineProxyFluidStorage})
  *     so an input tank can be emptied and an output tank can be filled, like Oritech's inventory proxy addon
  *     does with a single slot.</li>
  * </ul>
@@ -58,7 +58,7 @@ public final class MachineFaceFluidStorage extends DelegatingFluidStorage {
             return MachineFaceStorage.machineFluidStorage(owner);
         }
         if (addon.fluidProxyFaces().isConfigured(face) && addon.canProxyFluids()) {
-            return MachineFaceStorage.machineInternalFluidStorage(owner);
+            return MachineFaceStorage.machineProxyFluidStorage(owner);
         }
         return null;
     }

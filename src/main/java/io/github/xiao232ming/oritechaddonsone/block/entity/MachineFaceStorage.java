@@ -1,5 +1,8 @@
 package io.github.xiao232ming.oritechaddonsone.block.entity;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -19,6 +22,7 @@ import rearth.oritech.api.transfer.fluid.FluidProvider;
 import rearth.oritech.api.transfer.item.DelegatingInventoryStorage;
 import rearth.oritech.api.transfer.item.ItemProvider;
 import rearth.oritech.util.MachineAddonController;
+import rearth.oritech.util.ScreenProvider;
 
 import io.github.xiao232ming.oritechaddonsone.Config;
 
@@ -152,25 +156,59 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
     }
 
     /**
-     * The machine's <b>internal</b> fluid handler - every tank of the machine, not just the tanks its own
-     * external view offers - or {@code null} while there is none. This is what the fluid proxy addon proxies:
-     * like Oritech's inventory proxy addon it works on the machine's own storage, so an input tank can be
-     * emptied and an output tank can be filled through the proxy.
+     * The tanks the Fluid Proxy feature offers, as one index space, or {@code null} while there is none.
      * <p>
-     * Oritech machines answer their external view with a {@link DelegatingResourceHandler} around the internal
-     * {@code FluidStacksResourceHandler} (see {@code InOutFluidStorage#getExternalAccess()}); the delegation is
-     * unwrapped here. A handler that is not such a delegation - for example a slot range view - is used as it
-     * is, which is the best answer available and still a working fluid handler.
+     * It is the machine's own list of GUI tanks whenever the machine answers more than one
+     * ({@link ScreenProvider#getInteractableFluidStorages()}): a machine can hold tanks that are storages of
+     * their own next to the slots of its main one - the refinery's two upgraded chambers are the example -
+     * and that list is also the order its screen draws its tank gauges in.
+     * <p>
+     * For every other machine the answer is the machine's <b>internal</b> storage, one tank per slot, which
+     * is what the proxy has always offered: like Oritech's inventory proxy addon it works on the machine's
+     * own storage, so an input tank can be emptied and an output tank can be filled. Oritech machines answer
+     * their external view with a {@link DelegatingResourceHandler} around the internal
+     * {@code FluidStacksResourceHandler} (see {@code InOutFluidStorage#getExternalAccess()}); the delegation
+     * is unwrapped here. A handler that is not such a delegation - for example a slot range view - is used as
+     * it is, which is the best answer available and still a working fluid handler.
      */
     @Nullable
-    public static ResourceHandler<FluidResource> machineInternalFluidStorage(BlockEntity owner) {
+    public static ResourceHandler<FluidResource> machineProxyFluidStorage(BlockEntity owner) {
         if (!(owner instanceof ExtensionAddonBlockEntity addon)) return null;
-        return internalFluidStorageAt(addon.getLevel(), addon.connectedMachinePos());
+        return proxyFluidStorageAt(addon.getLevel(), addon.connectedMachinePos());
+    }
+
+    /** The proxy tanks of the block at {@code machinePos}; see {@link #machineProxyFluidStorage(BlockEntity)}. */
+    @Nullable
+    public static ResourceHandler<FluidResource> proxyFluidStorageAt(@Nullable Level level, @Nullable BlockPos machinePos) {
+        if (level == null || machinePos == null || !level.isLoaded(machinePos)) return null;
+
+        var listed = listedTanks(level.getBlockEntity(machinePos));
+        if (listed.size() > 1) return new MachineTankHandler(listed);
+
+        return internalFluidStorageAt(level, machinePos);
+    }
+
+    /**
+     * The tanks a machine lists for its GUI, in its own order, without the entry that stands for the whole
+     * machine: a machine that also answers its complete fluid handler in that list (the steam generators do)
+     * would otherwise offer every tank twice once the list is flattened by {@link MachineTankHandler}.
+     */
+    private static List<ResourceHandler<FluidResource>> listedTanks(@Nullable BlockEntity machine) {
+        if (!(machine instanceof ScreenProvider provider)) return List.of();
+
+        var whole = machine instanceof FluidProvider fluid ? fluid.getFluidLookup(null) : null;
+        var listed = provider.getInteractableFluidStorages();
+        var tanks = new ArrayList<ResourceHandler<FluidResource>>(listed.size());
+        for (var tank : listed) {
+            if (tank == null || tank == whole) continue;
+            tanks.add(tank);
+        }
+        return tanks;
     }
 
     /**
      * The internal fluid handler of the block at {@code machinePos}, or {@code null} while there is none.
-     * See {@link #machineInternalFluidStorage(BlockEntity)} for why the external view is unwrapped.
+     * See {@link #machineProxyFluidStorage(BlockEntity)} for why the external view is unwrapped.
      */
     @Nullable
     public static ResourceHandler<FluidResource> internalFluidStorageAt(@Nullable Level level, @Nullable BlockPos machinePos) {

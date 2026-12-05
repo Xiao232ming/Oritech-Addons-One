@@ -21,9 +21,9 @@ import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
  * picked on the plugin's own page (see {@link #selectTank(int)}) and stored in the save data, so the
  * server stays authoritative.
  * <p>
- * The tanks are the machine's <b>internal</b> ones - input and output alike - taken from the machine's
- * fluid access after unwrapping NeoForge's delegating handlers (see
- * {@link MachineFaceStorage#machineInternalFluidStorage}). That is the same set the Extension Addon's
+ * The tanks are the machine's own ones - input and output alike, and additionally every tank the machine
+ * lists for its own GUI, which is how the refinery's two upgraded chambers show up (see
+ * {@link MachineFaceStorage#machineProxyFluidStorage}). That is the same set the Extension Addon's
  * Fluid Proxy page offers, so a placed plugin and the page inside an Extension Addon address exactly the
  * same tanks.
  * <p>
@@ -53,7 +53,7 @@ public class FluidProxyAddonBlockEntity extends ExtensionAddonBlockEntity {
     /** The served machine's internal tanks, or {@code null} while it cannot be resolved. */
     @Nullable
     private ResourceHandler<FluidResource> machineFluidStorage() {
-        return MachineFaceStorage.machineInternalFluidStorage(this);
+        return MachineFaceStorage.machineProxyFluidStorage(this);
     }
 
     /**

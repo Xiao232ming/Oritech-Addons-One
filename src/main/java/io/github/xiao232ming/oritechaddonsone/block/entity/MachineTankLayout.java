@@ -28,14 +28,12 @@ import rearth.oritech.util.ScreenProvider.BarConfiguration;
  * ...), not on the block entities, so they cannot be asked for at runtime and are copied here: each entry
  * below names the screen handler it mirrors, which is the one place to re-check when Oritech moves a bar.
  * <p>
- * The page offers the tanks of the machine's <b>internal</b> storage (see
- * {@link MachineFaceStorage#machineInternalFluidStorage}), which is also the index space
- * {@link TankProxyStorage} and {@link MachineFaceFluidStorage} work in. A machine whose GUI shows more
- * gauges than that - the refinery draws its two processing nodes next to its input and output, but the
- * nodes are separate storages, not slots of the machine's own tank - therefore only gets the gauges that
- * address a tank the proxy can really point at. The mapping is by tank index, and for every machine listed
- * here the GUI draws its bars in exactly that order (input first, output second) except the steam engine,
- * which is why its entry spells both indices out.
+ * The page offers the tanks of the machine's own list - its GUI tanks when it has more than one, otherwise
+ * the slots of its internal storage (see {@link MachineFaceStorage#machineProxyFluidStorage}), which is
+ * also the index space {@link TankProxyStorage} and {@link MachineFaceFluidStorage} work in. For a machine
+ * whose GUI shows its tanks in a different order than the proxy lists them, the entry below is what puts
+ * each gauge on its tank: the refinery lists input, output and its two chambers, exactly the order its
+ * screen draws them, while the steam engine lists its output first.
  * <p>
  * A machine that is not in the table keeps the layout Oritech gives every machine by default: the first
  * gauge at {@link ScreenProvider#getFluidConfiguration()} and every further one a gap to its left, which is
@@ -52,8 +50,13 @@ public final class MachineTankLayout {
     /** Gap Oritech keeps between two bars it lays out itself (see {@code SteamEngineScreenHandler}). */
     private static final int BAR_GAP = 8;
 
-    /** Second bar of {@code RefineryScreenHandler#OUTPUT_A_CONFIG}: the machine's own output tank. */
+    /**
+     * The other three bars of {@code RefineryScreenHandler}: the machine's own output tank and the two
+     * chambers a player upgrades it with ({@code OUTPUT_A/B/C_CONFIG}).
+     */
     private static final BarConfiguration REFINERY_OUTPUT = new BarConfiguration(92, 6, 21, 74);
+    private static final BarConfiguration REFINERY_CHAMBER_A = new BarConfiguration(119, 6, 21, 74);
+    private static final BarConfiguration REFINERY_CHAMBER_B = new BarConfiguration(146, 6, 21, 74);
     /** Output bar of {@code TaintedRefineryScreenHandler}. */
     private static final BarConfiguration TAINTED_REFINERY_OUTPUT = new BarConfiguration(67, 28, 18, 52);
     /** Input bar of {@code CentrifugeScreenHandler}. */
@@ -122,7 +125,9 @@ public final class MachineTankLayout {
      */
     private static List<Gauge> tableOf(@Nullable BlockEntity machine) {
         if (machine instanceof RefineryBlockEntity) {
-            return List.of(gaugeAt(0, configOf(machine)), gaugeAt(1, REFINERY_OUTPUT));
+            // the machine lists input, output and its two chambers, the same order its screen draws them
+            return List.of(gaugeAt(0, configOf(machine)), gaugeAt(1, REFINERY_OUTPUT),
+                    gaugeAt(2, REFINERY_CHAMBER_A), gaugeAt(3, REFINERY_CHAMBER_B));
         }
         if (machine instanceof TaintedRefineryBlockEntity) {
             return List.of(gaugeAt(0, configOf(machine)), gaugeAt(1, TAINTED_REFINERY_OUTPUT));
@@ -130,10 +135,11 @@ public final class MachineTankLayout {
         if (machine instanceof CentrifugeBlockEntity) {
             return List.of(gaugeAt(0, CENTRIFUGE_INPUT), gaugeAt(1, configOf(machine)));
         }
-        // before UpgradableGeneratorBlockEntity: a steam engine is one of those as well
+        // before UpgradableGeneratorBlockEntity: a steam engine is one of those as well. Its machine lists
+        // its output first and its input second, which is the order its screen draws them in.
         if (machine instanceof SteamEngineEntity) {
             var config = configOf(machine);
-            return List.of(gaugeAt(1, config), gaugeAt(0, steamEngineInput(config)));
+            return List.of(gaugeAt(0, config), gaugeAt(1, steamEngineInput(config)));
         }
         if (machine instanceof UpgradableGeneratorBlockEntity generator && generator.isProducingSteam) {
             return List.of(gaugeAt(0, BOILER_INPUT), gaugeAt(1, BOILER_OUTPUT));
