@@ -2663,6 +2663,672 @@
         "x": 180,
         "model": "oritechaddonsone:block/colored/extension_addon_2_flat_on_sculk"
       }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "orange"
+      },
+      "apply": {
+        "model": "oritech:block/machine_acceptor_addon_on",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "diamond"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_diamond",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "camo"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_camo",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "fluxite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_fluxite",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "white"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_white",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "industrial"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_industrial",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "netherite"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_netherite",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "redstone"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_redstone",
+        "x": 180,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "north",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "south",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "east",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "placement": "vertical",
+        "facing": "west",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "placement": "bottom",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "placement": "top",
+        "energy_input": "true",
+        "color": "sculk"
+      },
+      "apply": {
+        "model": "oritech:block/colored/machine_acceptor_addon_on_sculk",
+        "x": 180,
+        "y": 180
+      }
     }
   ]
 }

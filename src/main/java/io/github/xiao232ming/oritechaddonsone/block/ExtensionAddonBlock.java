@@ -90,6 +90,16 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
      */
     public static final BooleanProperty HAS_CONTROL_UNIT = BooleanProperty.create("control_unit");
 
+    /**
+     * True while the active acceptor plugin model is drawn on top of this block: an acceptor plugin is
+     * stored, the machine has taken this addon as one of its own, and an energy pipe is connected to it.
+     * <p>
+     * A block state for the same reason as {@link #HAS_CONTROL_UNIT}: the model loader picks the overlay
+     * from the (synced) block state, while the plugin inventory it is derived from is not synced to the
+     * client. The value is maintained by {@code ExtensionAddonBlockEntity#updateEnergyInputState()}.
+     */
+    public static final BooleanProperty ENERGY_INPUT = BooleanProperty.create("energy_input");
+
     private final ExtensionAddonType type;
 
     public ExtensionAddonBlock(Properties properties, AddonSettings addonSettings, ExtensionAddonType type) {
@@ -99,8 +109,11 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
         // The flag has to be defaulted explicitly: an unregistered boolean property defaults to true (its
         // first possible value), so without this every freshly placed or loaded addon claims a stored
         // control unit and the machine shows its redstone panel without one. Same reason
-        // WirelessExtensionAddonBlock registers its own control unit flag as false.
-        registerDefaultState(defaultBlockState().setValue(HAS_CONTROL_UNIT, false));
+        // WirelessExtensionAddonBlock registers its own control unit flag as false. The overlay flag is
+        // defaulted the same way, so a block saved by an older version of this mod draws no overlay.
+        registerDefaultState(defaultBlockState()
+                .setValue(HAS_CONTROL_UNIT, false)
+                .setValue(ENERGY_INPUT, false));
     }
 
     /** Which Extension Addon this block is (decides slot count, accepted plugins and GUI). */
@@ -114,6 +127,7 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
         builder.add(PLACEMENT);
         builder.add(HORIZONTAL_FACING);
         builder.add(HAS_CONTROL_UNIT);
+        builder.add(ENERGY_INPUT);
     }
 
     @Nullable
@@ -214,13 +228,17 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
             BlockEntityType<T> type) {
         if (level.isClientSide()) return null;
         return (tickLevel, pos, tickState, blockEntity) -> {
+            if (!(blockEntity instanceof ExtensionAddonBlockEntity pluginEntity)) return;
+
             // Nothing to poll while no control unit, transfer plugin or anchor is present - the common
             // case for a freshly placed addon, and the ticker runs for every addon every tick.
-            if (blockEntity instanceof ExtensionAddonBlockEntity pluginEntity && pluginEntity.needsServerTick()) {
+            if (pluginEntity.needsServerTick()) {
                 pluginEntity.serverTickRedstone();
                 // faces of the transfer page whose automation is on move their items here
                 pluginEntity.serverTickTransfer();
             }
+            // settles the overlay flag of a block that was loaded before its neighbours were (see onLoad)
+            pluginEntity.serverTickEnergyInput();
         };
     }
 
@@ -234,6 +252,12 @@ public class ExtensionAddonBlock extends MachineAddonBlock {
             boolean movedByPiston) {
         super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
         ExtensionAddonBlockSupport.applySignalAt(level, pos);
+
+        // A pipe next to this block could have connected or disconnected: that decides whether the active
+        // acceptor plugin model is drawn (see ENERGY_INPUT).
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ExtensionAddonBlockEntity addon) {
+            addon.refreshEnergyInput();
+        }
     }
 
     @Override
