@@ -30,6 +30,8 @@ import rearth.oritech.api.networking.NetworkManager;
 import rearth.oritech.api.screen.Insets;
 import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.DisplayDataSource;
+import rearth.oritech.api.screen.widgets.ItemWidget;
+import rearth.oritech.api.screen.widgets.LabelWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
 import rearth.oritech.client.ui.OritechMachineScreen;
 import rearth.oritech.init.BlockContent;
@@ -106,6 +108,8 @@ public final class FluidProxyAddonPage implements AddonPage {
      */
     private static final int TITLE_LABEL_HEIGHT = 14;
     private static final int TITLE_LABEL_PADDING = 5;
+    /** Inset of the item inside the 28 pixel title icon box (Oritech addTitle values). */
+    private static final int TITLE_ICON_PADDING = 2;
 
     // ------------------------------------------------------------------ Oritech's tank gauge look
 
@@ -411,21 +415,21 @@ public final class FluidProxyAddonPage implements AddonPage {
         int left = context.screenX(iconPanelX);
         int top = context.screenY(placed.iconY());
 
-        new SurfaceWidget(left, top, AddonPickerPanel.ICON_SIZE, AddonPickerPanel.ICON_SIZE, OritechSurface.PANEL)
-                .withPadding(Insets.of(0, AddonPickerPanel.ICON_PADDING, AddonPickerPanel.ICON_PADDING,
-                        AddonPickerPanel.ICON_PADDING))
-                .render(graphics, 0, 0, 0f);
-
-        graphics.renderItem(icon(menu), left + AddonPickerPanel.ICON_PADDING, top + AddonPickerPanel.ICON_PADDING);
+        var iconWidget = new ItemWidget(left, top, AddonPickerPanel.ICON_SIZE, icon(menu));
+        iconWidget.withSurface(OritechSurface.PANEL);
+        iconWidget.withPadding(Insets.of(0, TITLE_ICON_PADDING, TITLE_ICON_PADDING + 1, TITLE_ICON_PADDING));
+        iconWidget.withShowOverlay(false);
+        iconWidget.withTooltipFromStack(false);
+        iconWidget.render(graphics, 0, 0, 0f);
 
         if (title == null) return;
 
-        int labelX = left + AddonPickerPanel.ICON_SIZE + AddonPickerPanel.ICON_PADDING + 6;
-        int labelY = top + 9;
-        new SurfaceWidget(labelX, labelY, labelWidth, TITLE_LABEL_HEIGHT, OritechSurface.PANEL)
-                .render(graphics, 0, 0, 0f);
-        graphics.drawString(font, title, labelX + TITLE_LABEL_PADDING, labelY + 3,
-                AddonPanelStyle.PANEL_TEXT, false);
+        int labelX = left + AddonPickerPanel.ICON_SIZE + TITLE_ICON_PADDING + 6;
+        var label = new LabelWidget(labelX, top + 9, labelWidth, TITLE_LABEL_HEIGHT, title);
+        label.withSurface(OritechSurface.PANEL);
+        label.withPadding(Insets.of(5, 0, 1, 10));
+        label.withDarkColor();
+        label.render(graphics, 0, 0, 0f);
     }
 
     /** The title of the page on this GUI: the name of the plugin block. */
