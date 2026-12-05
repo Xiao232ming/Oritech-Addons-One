@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.fluid.FluidApi;
+import rearth.oritech.block.entity.processing.RefineryBlockEntity;
 import rearth.oritech.api.fluid.containers.DelegatingFluidStorage;
 import rearth.oritech.api.item.ItemApi;
 import rearth.oritech.api.item.containers.DelegatingInventoryStorage;
@@ -56,6 +57,13 @@ import io.github.xiao232ming.oritechaddonsone.Config;
  * {@code ExtensionTransferAddonBlockEntity#serverTickTransfer}) with the very same logic a face of this block uses.
  */
 public final class MachineFaceStorage extends DelegatingInventoryStorage {
+
+    /**
+     * Tanks of the refinery that are always there: the input tank and the machine's own output tank. Its two
+     * chamber tanks come on top of these while their chamber modules are installed (see
+     * {@code RefineryBlockEntity#getModuleCount()}).
+     */
+    private static final int REFINERY_OWN_TANKS = 2;
 
     /**
      * How many items automation moves per face and tick, <b>per direction</b> - read from the config
@@ -209,13 +217,24 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
     private static List<FluidApi.FluidStorage> tanksAt(@Nullable Level level, @Nullable BlockPos machinePos) {
         if (level == null || machinePos == null || !level.isLoaded(machinePos)) return List.of();
 
-        if (level.getBlockEntity(machinePos) instanceof ScreenProvider provider) {
+        var machine = level.getBlockEntity(machinePos);
+        if (machine instanceof ScreenProvider provider) {
             var listed = provider.getInteractableFluidStorages();
             if (listed.size() > 1) {
                 var tanks = new ArrayList<FluidApi.FluidStorage>(listed.size());
                 for (var tank : listed) {
                     if (tank != null) tanks.add(tank);
                 }
+
+                // The refinery lists its two chamber tanks whether or not the chambers are built; only the
+                // installed ones are tanks of the machine (see RefineryBlockEntity#getModuleCount), so
+                // removing a chamber must remove it from the page instead of leaving a tank that cannot be
+                // used.
+                if (machine instanceof RefineryBlockEntity refinery) {
+                    var installed = Math.min(tanks.size(), REFINERY_OWN_TANKS + refinery.getModuleCount());
+                    return List.copyOf(tanks.subList(0, installed));
+                }
+
                 return List.copyOf(tanks);
             }
         }
