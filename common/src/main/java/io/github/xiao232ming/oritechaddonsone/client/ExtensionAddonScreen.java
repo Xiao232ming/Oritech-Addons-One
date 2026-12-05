@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPage;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPageContext;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPageRegistry;
+import io.github.xiao232ming.oritechaddonsone.client.page.AddonPickerPanel;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonTabStrip;
 import io.github.xiao232ming.oritechaddonsone.client.page.FluidProxyState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ProxyPickerState;
@@ -33,13 +34,34 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
  * presentation detail: the menu slots, their positions and the sync are the same as before, and the tab
  * strip holds no state that the server ever sees.
  * <p>
+ * A <b>placed fluid proxy plugin</b> is the one block shown by this screen that is not a container and has
+ * exactly one page: it gets a compact window instead - the tank picker with its title icon, without the
+ * addon panel and the tab strip (see {@link #compact}), which is the shape of Oritech's own inventory proxy
+ * screen.
+ * <p>
  * This class lives in a client only package and is only referenced from
  * {@link OritechAddonsOneClient}, so it is never loaded on a dedicated server.
  */
 public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddonMenu> {
 
+    /**
+     * Size of the compact GUI a <b>placed</b> fluid proxy plugin gets: the tank picker panel (176x100, the
+     * size of Oritech's inventory proxy screen) with its 2px frame, and the 28px title icon above it - the
+     * plugin is not a container of plugins and has exactly one page, so it shows no addon panel and no tab
+     * strip (see {@link #compact}).
+     */
+    private static final int COMPACT_WIDTH = AddonPickerPanel.WIDTH + 4;
+    private static final int COMPACT_HEIGHT = AddonPickerPanel.HEIGHT + 4 + AddonPickerPanel.ICON_SIZE + 2;
+
     private final ExtensionAddonLayout layout;
     private final AddonTabStrip tabs;
+
+    /**
+     * True while this screen belongs to a placed fluid proxy plugin: that block has one page and is not a
+     * container, so its window is only the tank picker - no addon panel behind it and no tab strip beside
+     * it, exactly the shape of Oritech's own inventory proxy screen.
+     */
+    private final boolean compact;
 
     /** Where the panel currently is; rebuilt in {@link #init()} because the screen can be resized. */
     private AddonPageContext context;
@@ -62,12 +84,14 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
     public ExtensionAddonScreen(ExtensionAddonMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.layout = menu.layout();
+        this.compact = menu.fluidProxyOnly();
         // the pages depend on the block this menu belongs to (wired addon or wireless dock)
         this.tabs = new AddonTabStrip(AddonPageRegistry.pages(menu));
         // the panel plus the tab strip on its right edge: the whole GUI is centred, a click on a tab counts
-        // as a click inside the GUI, and no tab can leave the window
-        this.imageWidth = ExtensionAddonLayout.TOTAL_WIDTH;
-        this.imageHeight = layout.imageHeight();
+        // as a click inside the GUI, and no tab can leave the window. A placed fluid proxy plugin has one
+        // page and is not a container, so its window is only the picker, without the addon panel and strip.
+        this.imageWidth = compact ? COMPACT_WIDTH : ExtensionAddonLayout.TOTAL_WIDTH;
+        this.imageHeight = compact ? COMPACT_HEIGHT : layout.imageHeight();
         // The label belongs to the player inventory, so it is anchored to the first inventory row (the
         // vanilla twelve pixel gap) instead of to the panel's bottom border, which follows the page.
         this.inventoryLabelY = layout.inventoryLabelY();
@@ -77,7 +101,9 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
     protected void init() {
         super.init();
         // the panel origin is only known once super.init() has centred the screen
-        this.context = new AddonPageContext(this.menu, this.layout, this.leftPos, this.topPos);
+        this.context = new AddonPageContext(this.menu, this.layout, this.leftPos, this.topPos,
+                compact ? COMPACT_WIDTH : ExtensionAddonLayout.WIDTH,
+                compact ? COMPACT_HEIGHT : this.layout.imageHeight());
         this.tabs.layout(this.leftPos, this.topPos, this.width);
         this.tabs.setSelectionListener(this::syncVisiblePage);
         this.syncVisiblePage();
@@ -212,7 +238,9 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         this.renderTooltip(graphics, mouseX, mouseY);
-        this.tabs.renderTooltip(graphics, this.font, mouseX, mouseY);
+        if (!this.compact) {
+            this.tabs.renderTooltip(graphics, this.font, mouseX, mouseY);
+        }
         renderPageTooltip(graphics, mouseX, mouseY);
     }
 
@@ -226,6 +254,8 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
      */
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        // the compact window of a placed plugin has no title row: the picker's own icon labels it
+        if (this.compact) return;
         if (this.menu.playerSlotsActive()) {
             super.renderLabels(graphics, mouseX, mouseY);
             return;
@@ -257,7 +287,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
      */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.tabs.mouseClicked(mouseX, mouseY, button)) return true;
+        if (!this.compact && this.tabs.mouseClicked(mouseX, mouseY, button)) return true;
 
         var relativeX = mouseX - this.leftPos;
         var relativeY = mouseY - this.topPos;
@@ -361,6 +391,16 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         // player's inventory is drawn at all; syncing here (once per frame, and idempotent) keeps the menu's
         // slot activity correct without the page having to reach into the menu.
         syncVisiblePage();
+
+        // A placed fluid proxy plugin draws only its own page (the tank picker): there is no addon panel
+        // behind it, no player inventory and no tab strip - the window is the picker and the title icon.
+        if (this.compact) {
+            if (this.context != null) {
+                this.tabs.selectedPage().render(this.context, graphics, partialTick,
+                        mouseX - this.leftPos, mouseY - this.topPos);
+            }
+            return;
+        }
 
         int xo = this.leftPos;
         int yo = this.topPos;
