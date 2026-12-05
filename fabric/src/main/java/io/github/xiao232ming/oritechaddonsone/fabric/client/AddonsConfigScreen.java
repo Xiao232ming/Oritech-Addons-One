@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -19,11 +20,12 @@ import io.github.xiao232ming.oritechaddonsone.block.AddonSlots;
  * Fabric 侧的配置界面（由 Mod Menu 承载）。
  * <p>
  * NeoForge 侧用自带的 {@code ConfigurationScreen}，Fabric 没有等价物，所以这里提供一个原版控件组成的
- * 数字输入页：每个整数配置一项，输入框接受十进制数字，Done 时才校验并写入 {@link Config#SPEC}，Cancel
- * 关闭时不会改动任何值。配置数据仍然是 common 里的那一份 {@code ModConfigSpec}。
+ * 配置页：整数配置一行一个输入框，布尔配置一行一个开关按钮，Done 时才校验并写入 {@link Config#SPEC}，
+ * Cancel 关闭时不会改动任何值。配置数据仍然是 common 里的那一份 {@code ModConfigSpec}。
  * <p>
  * 数值范围就是配置项自己的范围：Ⅰ/Ⅱ型格数、Ⅲ型容量、仓库/储罐插件加成、物品/流体传输速度。文本标签
- * 使用 {@code oritechaddonsone.configuration.*} 翻译键，不再写死英文。
+ * 使用 {@code oritechaddonsone.configuration.*} 翻译键，不再写死英文。布尔项的名字太长，放不进按钮，
+ * 所以名字画在按钮上方（放不下时截断，完整名字在按钮的提示里），按钮本身只显示开/关。
  */
 public class AddonsConfigScreen extends Screen {
 
@@ -32,8 +34,8 @@ public class AddonsConfigScreen extends Screen {
 
     private final Screen parent;
     private final List<Field> fields = new ArrayList<>();
+    private final List<Toggle> toggles = new ArrayList<>();
 
-    private boolean wirelessValue;
     private Component error;
 
     public AddonsConfigScreen(Screen parent) {
@@ -44,6 +46,7 @@ public class AddonsConfigScreen extends Screen {
     @Override
     protected void init() {
         fields.clear();
+        toggles.clear();
         error = null;
 
         int columnWidth = Math.max(120, Math.min(250, (this.width - 30) / 2));
@@ -68,19 +71,15 @@ public class AddonsConfigScreen extends Screen {
         addField(right, top + ROW_HEIGHT * 2, columnWidth, "transferFluidPerTick",
                 Config.TRANSFER_FLUID_PER_TICK, 1, 1_000_000);
 
-        wirelessValue = boolValue(Config.SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE);
-        var wirelessWidth = Math.min(300, this.width - 40);
-        var wirelessY = top + ROW_HEIGHT * 4 + 6;
-        addRenderableWidget(Button.builder(
-                        wirelessLabel(wirelessValue), button -> {
-                            wirelessValue = !wirelessValue;
-                            button.setMessage(wirelessLabel(wirelessValue));
-                            error = null;
-                        })
-                .bounds(this.width / 2 - wirelessWidth / 2, wirelessY, wirelessWidth, 20)
-                .build());
+        // The boolean options share the row below the fields, one per column, so every option the common
+        // config has is reachable from here and the page keeps the height it always had.
+        addToggle(left, top + ROW_HEIGHT * 4, columnWidth, "showWirelessDocksInAddonPage",
+                Config.SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE);
+        addToggle(right, top + ROW_HEIGHT * 4, columnWidth, "showCableConnectionOverlay",
+                Config.SHOW_CABLE_CONNECTION_OVERLAY);
 
-        var footer = wirelessY + 28;
+        // below the toggle buttons (they end at the bottom of their row) and above the error line
+        var footer = top + ROW_HEIGHT * 4 + 34;
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> saveAndClose())
                 .bounds(this.width / 2 - 102, footer, 100, 20)
                 .build());
@@ -100,6 +99,21 @@ public class AddonsConfigScreen extends Screen {
         fields.add(new Field(key, spec, min, max, box));
     }
 
+    /** Boolean option: its name is drawn above a button that only says which state it is in. */
+    private void addToggle(int x, int y, int width, String key, ModConfigSpec.BooleanValue spec) {
+        var label = Component.translatable("oritechaddonsone.configuration." + key);
+        var toggle = new Toggle(key, spec, boolValue(spec));
+        toggle.button = Button.builder(Toggle.stateLabel(toggle.value), button -> {
+                    toggle.flip();
+                    error = null;
+                })
+                .bounds(x, y + 11, width, 20)
+                .tooltip(Tooltip.create(label))
+                .build();
+        addRenderableWidget(toggle.button);
+        toggles.add(toggle);
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -113,10 +127,26 @@ public class AddonsConfigScreen extends Screen {
             graphics.drawString(this.font, field.label(), field.box().getX(), field.box().getY() - 10, 0xFFFFFF);
         }
 
+        for (var toggle : toggles) {
+            // the name does not fit the button, so it is truncated here; the tooltip shows it in full
+            graphics.drawString(this.font, this.truncate(toggle.label(), toggle.button.getWidth()),
+                    toggle.button.getX(), toggle.button.getY() - 10, 0xFFFFFF);
+        }
+
         if (error != null) {
             graphics.drawCenteredString(this.font, error, this.width / 2,
                     fields.getFirst().box().getY() + ROW_HEIGHT * 4 + 56, 0xFF5555);
         }
+    }
+
+    /** The label cut to the given width, with an ellipsis when something had to be dropped. */
+    private Component truncate(Component label, int width) {
+        var text = label.getString();
+        if (this.font.width(text) <= width) return label;
+
+        var ellipsis = "…";
+        return Component.literal(this.font.plainSubstrByWidth(text, Math.max(0, width - this.font.width(ellipsis)))
+                + ellipsis);
     }
 
     @Override
@@ -144,7 +174,9 @@ public class AddonsConfigScreen extends Screen {
             for (int index = 0; index < fields.size(); index++) {
                 fields.get(index).spec().set(values[index]);
             }
-            Config.SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE.set(wirelessValue);
+            for (var toggle : toggles) {
+                toggle.spec.set(toggle.value);
+            }
             Config.SPEC.save();
         } catch (Throwable failure) {
             io.github.xiao232ming.oritechaddonsone.OritechAddonsOne.LOGGER.warn(
@@ -154,12 +186,6 @@ public class AddonsConfigScreen extends Screen {
         }
 
         this.minecraft.setScreen(parent);
-    }
-
-    private static Component wirelessLabel(boolean value) {
-        return Component.translatable("oritechaddonsone.configuration.showWirelessDocksInAddonPage")
-                .append(Component.literal(": "))
-                .append(Component.translatable(value ? "options.on" : "options.off"));
     }
 
     private static int intValue(ModConfigSpec.IntValue value) {
@@ -183,6 +209,34 @@ public class AddonsConfigScreen extends Screen {
 
         Component label() {
             return Component.translatable("oritechaddonsone.configuration." + key).withStyle(ChatFormatting.WHITE);
+        }
+    }
+
+    /** One boolean config option: its value, its config entry and the button that flips it. */
+    private static final class Toggle {
+
+        private final String key;
+        private final ModConfigSpec.BooleanValue spec;
+        private boolean value;
+        private Button button;
+
+        private Toggle(String key, ModConfigSpec.BooleanValue spec, boolean value) {
+            this.key = key;
+            this.spec = spec;
+            this.value = value;
+        }
+
+        private void flip() {
+            value = !value;
+            button.setMessage(stateLabel(value));
+        }
+
+        private Component label() {
+            return Component.translatable("oritechaddonsone.configuration." + key).withStyle(ChatFormatting.WHITE);
+        }
+
+        private static Component stateLabel(boolean value) {
+            return Component.translatable(value ? "options.on" : "options.off");
         }
     }
 }
