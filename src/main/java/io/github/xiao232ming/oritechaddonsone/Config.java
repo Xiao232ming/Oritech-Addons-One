@@ -8,7 +8,8 @@ import io.github.xiao232ming.oritechaddonsone.block.AddonSlots;
 /**
  * Common config of the mod. The inventory of the three plugin types can be adjusted here:
  * the slot count of type I and II (1-72) and the capacity of every slot of type III.
- * The rate the transfer plugins automate at can be adjusted here as well.
+ * The rate the transfer plugins automate at can be adjusted here as well, and whether the
+ * extension addons draw the energised acceptor plugin while a cable is connected.
  * The file is created at {@code config/oritechaddonsone-common.toml}.
  */
 public final class Config {
@@ -54,6 +55,11 @@ public final class Config {
             .comment("Show wireless extension docks in the machine addon page.",
                     "在机器插件页面显示无线扩展坞。")
             .define("showWirelessDocksInAddonPage", true);
+
+    public static final ModConfigSpec.BooleanValue SHOW_CABLE_CONNECTION_OVERLAY = BUILDER
+            .comment("Draw the energised acceptor plugin on an extension addon while an energy cable is connected to it.",
+                    "扩展插件连接线缆时，在方块上叠加显示能量适配器插件的激活模型。")
+            .define("showCableConnectionOverlay", true);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 
@@ -126,6 +132,20 @@ public final class Config {
             return SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE.get();
         } catch (IllegalStateException notLoadedYet) {
             return SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE.getDefault();
+        }
+    }
+
+    /**
+     * Whether an extension addon draws the energised acceptor plugin model while an energy cable is
+     * connected to it ({@link #SHOW_CABLE_CONNECTION_OVERLAY}, default on). The overlay is a synced block
+     * state, so the server decides; a flipped option is picked up by the addon's own tick, see
+     * {@code ExtensionAddonBlockEntity#serverTickEnergyInput()}.
+     */
+    public static boolean showCableConnectionOverlay() {
+        try {
+            return SHOW_CABLE_CONNECTION_OVERLAY.get();
+        } catch (IllegalStateException notLoadedYet) {
+            return SHOW_CABLE_CONNECTION_OVERLAY.getDefault();
         }
     }
 

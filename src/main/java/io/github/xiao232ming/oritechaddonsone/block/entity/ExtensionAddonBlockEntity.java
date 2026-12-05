@@ -137,6 +137,15 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      */
     private boolean energyInputRefreshPending;
 
+    /** Ticks between two reads of the overlay config option (see {@link #serverTickEnergyInput()}). */
+    private static final int OVERLAY_OPTION_CHECK_TICKS = 20;
+
+    /** Counts the ticks down to the next read of the overlay config option. */
+    private int overlayOptionCheckTick;
+
+    /** The overlay config option as last read, so only a changed value costs a block state update. */
+    private boolean overlayOptionEnabled = Config.showCableConnectionOverlay();
+
     public ExtensionAddonBlockEntity(BlockPos pos, BlockState state) {
         this(OritechAddonsOne.EXTENSION_ADDON_ENTITY.get(), pos, state);
     }
@@ -1331,15 +1340,16 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
-     * True while the active acceptor plugin overlay has to be drawn on this block: a connected acceptor
-     * plugin is stored and an energy cable is attached to one of its faces.
+     * True while the active acceptor plugin overlay has to be drawn on this block: the config option is on
+     * ({@link Config#showCableConnectionOverlay()}), a connected acceptor plugin is stored and an energy
+     * cable is attached to one of its faces.
      * <p>
      * The cable is read from its own block state rather than through a capability: the overlay is meant to
      * show where energy really comes in, and a cable that only touches this block (a duct, or a side the
      * player turned off with a wrench) feeds nothing.
      */
     private boolean showsEnergyInput() {
-        return isConnectedAcceptor() && hasConnectedEnergyCable();
+        return Config.showCableConnectionOverlay() && isConnectedAcceptor() && hasConnectedEnergyCable();
     }
 
     /**
@@ -1390,13 +1400,28 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
-     * Settles the overlay flag once after the block was loaded, on the first server tick: while the chunk is
-     * being loaded its neighbours are not reliably readable yet, so {@link #onLoad()} only raises the pending
-     * flag and every other tick pays for nothing but this check.
+     * Settles the overlay flag once after the block was loaded, on the first server tick, and keeps it in
+     * step with the config option afterwards.
+     * <p>
+     * While the chunk is being loaded its neighbours are not reliably readable yet, so {@link #onLoad()} only
+     * raises the pending flag and every other tick pays for nothing but the pending check. The option itself
+     * can be flipped from the config screen while the world runs, and the two loaders offer no config reload
+     * event this mod can share, so it is re-read once a second: only a flipped value costs an update, every
+     * tick in between is a countdown.
      */
     public void serverTickEnergyInput() {
-        if (!energyInputRefreshPending) return;
-        energyInputRefreshPending = false;
+        if (energyInputRefreshPending) {
+            energyInputRefreshPending = false;
+            updateEnergyInputState();
+            return;
+        }
+
+        if (--overlayOptionCheckTick > 0) return;
+        overlayOptionCheckTick = OVERLAY_OPTION_CHECK_TICKS;
+
+        var enabled = Config.showCableConnectionOverlay();
+        if (enabled == overlayOptionEnabled) return;
+        overlayOptionEnabled = enabled;
         updateEnergyInputState();
     }
 

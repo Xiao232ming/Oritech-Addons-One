@@ -11,6 +11,7 @@
   "oritechaddonsone.configuration.transferItemsPerTick": "Transfer items per tick",
   "oritechaddonsone.configuration.transferFluidPerTick": "Transfer fluid per tick (mB)",
   "oritechaddonsone.configuration.showWirelessDocksInAddonPage": "Show wireless extension addons in the machine addon page",
+  "oritechaddonsone.configuration.showCableConnectionOverlay": "Visual effect when an extension addon is connected to a cable",
   "block.oritechaddonsone.extension_addon_1": "Extension Addon I",
   "container.oritechaddonsone.extension_addon_1": "Extension Addon I",
   "tooltip.oritechaddonsone.extension_addon_1.insert": "Allows stat plugins to be placed in its inventory",
