@@ -49,7 +49,7 @@
   "tooltip.oritechaddonsone.tank_addon.desc": "流体栏容量 %s",
   "block.oritechaddonsone.fluid_proxy_addon": "流体栏代理插件",
   "container.oritechaddonsone.fluid_proxy_addon": "流体栏代理插件",
-  "tooltip.oritechaddonsone.fluid_proxy_addon.desc": "代理所贴机器的一个流体储罐",
+  "tooltip.oritechaddonsone.fluid_proxy_addon.desc": "允许访问指定的流体储罐",
   "block.oritechaddonsone.chunk_anchor_addon": "锚点插件",
   "container.oritechaddonsone.chunk_anchor_addon": "锚点插件",
   "tooltip.oritechaddonsone.chunk_anchor_addon.desc": "强制加载区块",
