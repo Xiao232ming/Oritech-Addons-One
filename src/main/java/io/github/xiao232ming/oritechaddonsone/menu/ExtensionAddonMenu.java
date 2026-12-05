@@ -721,7 +721,7 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
     }
 
     /**
-     * True while this menu belongs to 流体代理插件 that is <b>placed</b> rather than stored in an Extension
+     * True while this menu belongs to 流体栏代理插件 that is <b>placed</b> rather than stored in an Extension
      * Addon. Such a plugin is not a container of plugins and has exactly one page: the tank picker. The page
      * list is therefore narrowed to that one page (see {@code AddonPageRegistry#pages}).
      * <p>

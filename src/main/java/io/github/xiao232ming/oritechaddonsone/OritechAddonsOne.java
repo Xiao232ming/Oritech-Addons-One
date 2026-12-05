@@ -232,17 +232,19 @@ public class OritechAddonsOne {
             OritechAddonsOne::blockProperties);
 
     /**
-     * 流体代理插件 - Oritech's inventory proxy addon for fluids. Placed like the transfer plugin it works on
+     * 流体栏代理插件 - Oritech's inventory proxy addon for fluids. Placed like the transfer plugin it works on
      * the machine it hangs on (or on the machine behind the extender it hangs on) and proxies <b>one</b>
      * fluid tank of that machine to every face of the plugin (see {@link FluidProxyAddonBlockEntity}).
      * <p>
-     * Its model and textures are the tank addon's, so the block looks like the plugin whose subject it
-     * handles; it uses its own block entity type because the selected tank and the fluid handler are its
-     * own behaviour.
+     * Its model and textures are Oritech's inventory proxy addon: the addon's own {@code .bbmodel} keeps the
+     * upstream texture and only changes the shapes, so the block reads as the fluid sibling of the plugin it
+     * mirrors. It is registered with Oritech's default addon settings - no tight bounding shape - because the
+     * model fills the whole block, unlike the smaller plugins of this mod; and it uses its own block entity
+     * type because the selected tank and the fluid handler are its own behaviour.
      */
     public static final DeferredBlock<FluidProxyAddonBlock> FLUID_PROXY_ADDON = BLOCKS.registerBlock(
             "fluid_proxy_addon",
-            properties -> new FluidProxyAddonBlock(properties, pluginAddonSettings()),
+            properties -> new FluidProxyAddonBlock(properties, MachineAddonBlock.AddonSettings.getDefaultSettings()),
             OritechAddonsOne::blockProperties);
 
     /**
@@ -326,7 +328,7 @@ public class OritechAddonsOne {
             properties -> new PluginAddonItem(TRANSFER_ADDON.get(), properties),
             () -> new Item.Properties().useBlockDescriptionPrefix());
 
-    /** Block item of 流体代理插件, see {@link #TRANSFER_ADDON_ITEM}. */
+    /** Block item of 流体栏代理插件, see {@link #TRANSFER_ADDON_ITEM}. */
     public static final DeferredItem<BlockItem> FLUID_PROXY_ADDON_ITEM = ITEMS.registerItem(
             "fluid_proxy_addon",
             properties -> new PluginAddonItem(FLUID_PROXY_ADDON.get(), properties),
@@ -389,7 +391,7 @@ public class OritechAddonsOne {
                     () -> new BlockEntityType<>(TransferAddonBlockEntity::new, TRANSFER_ADDON.get()));
 
     /**
-     * Block entity type of 流体代理插件: an {@code ExtensionAddonBlockEntity} subclass like the transfer
+     * Block entity type of 流体栏代理插件: an {@code ExtensionAddonBlockEntity} subclass like the transfer
      * plugin's, so it uses the shared menu and screen, and its own type because its fluid handler and selected
      * tank are its own behaviour (see {@link FluidProxyAddonBlockEntity}).
      */
@@ -666,7 +668,7 @@ public class OritechAddonsOne {
                 (blockEntity, side) -> blockEntity.getFluidLookup(side));
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, WIRELESS_EXTENSION_ADDON_ENTITY.get(),
                 (blockEntity, side) -> blockEntity.getFluidLookup(side));
-        // 流体代理插件 answers fluids on every face with the one selected tank of the machine it serves.
+        // 流体栏代理插件 answers fluids on every face with the one selected tank of the machine it serves.
         event.registerBlockEntity(Capabilities.Fluid.BLOCK, FLUID_PROXY_ADDON_ENTITY.get(),
                 (blockEntity, side) -> blockEntity.getFluidLookup(side));
 

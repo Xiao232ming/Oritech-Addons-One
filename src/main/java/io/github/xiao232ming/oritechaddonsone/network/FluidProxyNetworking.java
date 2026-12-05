@@ -24,7 +24,7 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 
 /**
- * The packets of the Fluid Proxy page (流体代理) and of the placed 流体代理插件.
+ * The packets of the Fluid Proxy page (流体栏代理) and of the placed 流体栏代理插件.
  * <p>
  * Both uses edit the same thing - which machine tank is proxied - but they store it in different places,
  * so one packet shape serves both: a <b>negative face</b> means the placed plugin's single selected tank,

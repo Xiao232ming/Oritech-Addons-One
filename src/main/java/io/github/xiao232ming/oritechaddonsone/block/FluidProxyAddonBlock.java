@@ -19,7 +19,7 @@ import rearth.oritech.init.BlockContent;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 
 /**
- * 流体代理插件 - Oritech's inventory proxy addon for <b>fluids</b>, placed as a block of its own.
+ * 流体栏代理插件 - Oritech's inventory proxy addon for <b>fluids</b>, placed as a block of its own.
  * <p>
  * It hangs on an Oritech machine or on one of Oritech's extenders, the two hosts {@code transfer_addon}
  * supports, and right clicking it opens its own screen while it serves a machine. Which host it stands on

@@ -20,7 +20,7 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 
 /**
- * Client side state of the Fluid Proxy page (流体代理): the tank list the server sent for one block, which
+ * Client side state of the Fluid Proxy page (流体栏代理): the tank list the server sent for one block, which
  * picker is open, and the one <em>request</em> this page is allowed to make.
  * <p>
  * The machine may be in a chunk the client has not loaded - the same reason the Item Proxy page asks for its

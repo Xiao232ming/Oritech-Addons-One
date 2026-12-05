@@ -139,7 +139,7 @@ public final class AddonPageRegistry {
         return PROXY;
     }
 
-    /** The Fluid Proxy page instance, the only page of a placed 流体代理插件. */
+    /** The Fluid Proxy page instance, the only page of a placed 流体栏代理插件. */
     public static AddonPage fluidProxyPage() {
         return FLUID_PROXY;
     }

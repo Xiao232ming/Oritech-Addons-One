@@ -137,7 +137,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         // is 194 pixels tall and would be covered by the player inventory, so the page owns the panel while
         // it is visible, exactly like the transfer-only pages above.
         var redstoneOnly = page == AddonPageRegistry.redstonePage();
-        // a placed 流体代理插件 is a single-page GUI like the placed transfer plugin, so its own screen keeps
+        // a placed 流体栏代理插件 is a single-page GUI like the placed transfer plugin, so its own screen keeps
         // the player inventory out of the way as well
         this.menu.setPlayerSlotsActive(!modalOpen && !this.menu.transferOnly() && !this.menu.fluidProxyOnly()
                 && !transferOnly && !redstoneOnly);
