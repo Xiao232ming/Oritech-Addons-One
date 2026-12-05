@@ -20,6 +20,8 @@ import rearth.oritech.api.screen.Insets;
 import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
+import rearth.oritech.api.screen.widgets.ItemWidget;
+import rearth.oritech.api.screen.widgets.LabelWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
 import rearth.oritech.client.ui.OritechMachineScreen;
 import rearth.oritech.init.BlockContent;
@@ -95,6 +97,8 @@ public final class FluidProxyAddonPage implements AddonPage {
      */
     private static final int TITLE_LABEL_HEIGHT = 14;
     private static final int TITLE_LABEL_PADDING = 5;
+    /** Inset of the item inside Oritech's 28 pixel title icon box (its own {@code addTitle} values). */
+    private static final int TITLE_ICON_PADDING = 2;
 
 
 
@@ -298,10 +302,12 @@ public final class FluidProxyAddonPage implements AddonPage {
     /** The plugin's own item as the panel's title icon, like Oritech's widget screens. */
     /**
      * The header above the picker: the plugin's item as the panel's title icon, like Oritech's widget
-     * screens. A placed plugin gets Oritech's whole title bar - the 28x28 icon box and, to its right, the
-     * plugin's name on a panel label ({@code OritechWidgetScreen#addTitle}) - which is the size and
-     * arrangement Oritech's own inventory proxy screen labels itself with. The Extension Addon's panel
-     * already carries a title of its own, so the modal picker of that page shows the icon alone.
+     * screens. A placed plugin gets Oritech's whole title bar - the icon box and, to its right, the plugin's
+     * name on a panel label - built from Oritech's own {@link ItemWidget} and {@link LabelWidget} and with
+     * the same geometry {@code OritechWidgetScreen#addTitle} uses, so the icon is drawn at the widget's
+     * inner size instead of a bare 16x16 item and the name sits right next to it, exactly like Oritech's
+     * inventory proxy screen. The Extension Addon's panel already carries a title of its own, so the modal
+     * picker of that page shows the icon alone.
      */
     private static void header(GuiGraphicsExtractor graphics, AddonPageContext context, ExtensionAddonMenu menu,
             AddonPickerPanel.Placed placed, boolean titled) {
@@ -324,20 +330,21 @@ public final class FluidProxyAddonPage implements AddonPage {
         int left = context.screenX(iconPanelX);
         int top = context.screenY(placed.iconY());
 
-        new SurfaceWidget(left, top, AddonPickerPanel.ICON_SIZE, AddonPickerPanel.ICON_SIZE, OritechSurface.PANEL)
-                .withPadding(Insets.of(0, AddonPickerPanel.ICON_PADDING, AddonPickerPanel.ICON_PADDING,
-                        AddonPickerPanel.ICON_PADDING))
-                .render(graphics, 0, 0, 0f);
-
-        graphics.item(icon(menu), left + AddonPickerPanel.ICON_PADDING, top + AddonPickerPanel.ICON_PADDING);
+        var iconWidget = new ItemWidget(left, top, AddonPickerPanel.ICON_SIZE, icon(menu));
+        iconWidget.withSurface(OritechSurface.PANEL);
+        iconWidget.withPadding(Insets.of(0, TITLE_ICON_PADDING, TITLE_ICON_PADDING + 1, TITLE_ICON_PADDING));
+        iconWidget.withShowOverlay(false);
+        iconWidget.withTooltipFromStack(false);
+        iconWidget.render(graphics, 0, 0, 0f);
 
         if (title == null) return;
 
-        int labelX = left + AddonPickerPanel.ICON_SIZE + AddonPickerPanel.ICON_PADDING + 6;
-        int labelY = top + 9;
-        new SurfaceWidget(labelX, labelY, labelWidth, TITLE_LABEL_HEIGHT, OritechSurface.PANEL)
-                .render(graphics, 0, 0, 0f);
-        graphics.text(font, title, labelX + TITLE_LABEL_PADDING, labelY + 3, AddonPanelStyle.PANEL_TEXT, false);
+        int labelX = left + AddonPickerPanel.ICON_SIZE + TITLE_ICON_PADDING + 6;
+        var label = new LabelWidget(labelX, top + 9, labelWidth, TITLE_LABEL_HEIGHT, title);
+        label.withSurface(OritechSurface.PANEL);
+        label.withPadding(Insets.of(5, 0, 1, 10));
+        label.withDarkColor();
+        label.render(graphics, 0, 0, 0f);
     }
 
     /** The title of the page on this GUI: the name of the plugin block. */
