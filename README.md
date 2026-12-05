@@ -51,6 +51,7 @@ The common config is `config/oritechaddonsone-common.toml`.
 | `transferItemsPerTick` | 64 | 1 – 6400 | Items one configured face moves per tick |
 | `transferFluidPerTick` | 1000 | 1 – 1000000 | mB of fluid one configured face moves per tick |
 | `showWirelessDocksInAddonPage` | true | – | List the machine's wireless addons in Oritech's own addon page |
+| `showCableConnectionOverlay` | true | – | Draw the energised acceptor plugin on an extension addon while a cable is connected |
 
 ## 🎮 Game versions & dependencies
 
