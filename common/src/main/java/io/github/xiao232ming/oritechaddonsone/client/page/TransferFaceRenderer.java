@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 import rearth.oritech.api.screen.Insets;
 import rearth.oritech.api.screen.OritechSurface;
+import rearth.oritech.api.screen.widgets.ItemWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
@@ -251,12 +252,13 @@ public final class TransferFaceRenderer {
         int left = placed.iconX() - placed.innerX();
         int top = placed.iconY() - placed.innerY();
 
-        new SurfaceWidget(left, top, AddonPickerPanel.ICON_SIZE, AddonPickerPanel.ICON_SIZE, OritechSurface.PANEL)
-                .withPadding(Insets.of(0, AddonPickerPanel.ICON_PADDING, AddonPickerPanel.ICON_PADDING,
-                        AddonPickerPanel.ICON_PADDING))
-                .render(graphics, 0, 0, 0f);
-
-        graphics.renderItem(icon(context.menu()), left + AddonPickerPanel.ICON_PADDING, top + AddonPickerPanel.ICON_PADDING);
+        // the item is scaled to the space inside the widget's padding (24x24), like Oritech's own screens
+        var iconWidget = new ItemWidget(left, top, AddonPickerPanel.ICON_SIZE, icon(context.menu()));
+        iconWidget.withSurface(OritechSurface.PANEL);
+        iconWidget.withPadding(Insets.of(0, 2, 3, 2));
+        iconWidget.withShowOverlay(false);
+        iconWidget.withTooltipFromStack(false);
+        iconWidget.render(graphics, 0, 0, 0f);
     }
 
     /** The item drawn as the configuration page's icon: the block this menu belongs to. */
