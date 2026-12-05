@@ -21,10 +21,10 @@ import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
  * picked on the plugin's own page (see {@link #selectTank(int)}) and stored in the save data, so the
  * server stays authoritative.
  * <p>
- * The tanks are the machine's <b>internal</b> ones - input and output alike - taken from the machine's
- * internal fluid storage (see {@link MachineFaceStorage#machineInternalFluidStorage}). That is the same set
- * the Extension Addon's Fluid Proxy page offers, so a placed plugin and the page inside an Extension Addon
- * address exactly the same tanks.
+ * The tanks are the machine's own ones - input and output alike, and additionally every tank the machine
+ * lists for its own GUI, which is how the refinery's two upgraded chambers show up (see
+ * {@link MachineFaceStorage#machineTanks}). That is the same set the Extension Addon's Fluid Proxy page
+ * offers, so a placed plugin and the page inside an Extension Addon address exactly the same tanks.
  * <p>
  * One {@link TankProxyStorage} answers every face and is never replaced: a capability wrapper keeps the
  * handler it was given, so the machine and the selected tank are resolved on every call instead.

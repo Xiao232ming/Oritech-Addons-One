@@ -18,6 +18,7 @@ import rearth.oritech.api.fluid.containers.DelegatingFluidStorage;
 import rearth.oritech.api.item.ItemApi;
 import rearth.oritech.api.item.containers.DelegatingInventoryStorage;
 import rearth.oritech.util.MachineAddonController;
+import rearth.oritech.util.ScreenProvider;
 
 import io.github.xiao232ming.oritechaddonsone.Config;
 
@@ -188,57 +189,79 @@ public final class MachineFaceStorage extends DelegatingInventoryStorage {
     }
 
     /**
+     * The tanks the Fluid Proxy feature offers, in the order the machine's GUI draws them.
+     * <p>
+     * It is the machine's own list of GUI tanks whenever the machine answers more than one
+     * ({@link ScreenProvider#getInteractableFluidStorages()}): a machine can hold tanks that are storages of
+     * their own next to its main one - the refinery's two upgraded chambers are the example - and that list
+     * is also the order its screen draws its tank gauges in.
+     * <p>
+     * For every other machine the answer is the machine's <b>internal</b> storage, one tank per slot, which
+     * is what the proxy has always offered: like Oritech's inventory proxy addon it works on the machine's
+     * own storage, so an input tank can be emptied and an output tank can be filled.
+     */
+    public static List<FluidApi.FluidStorage> machineTanks(BlockEntity owner) {
+        if (!(owner instanceof ExtensionAddonBlockEntity addon)) return List.of();
+        return tanksAt(addon.getLevel(), addon.connectedMachinePos());
+    }
+
+    /** The proxy tanks of the block at {@code machinePos}; see {@link #machineTanks(BlockEntity)}. */
+    private static List<FluidApi.FluidStorage> tanksAt(@Nullable Level level, @Nullable BlockPos machinePos) {
+        if (level == null || machinePos == null || !level.isLoaded(machinePos)) return List.of();
+
+        if (level.getBlockEntity(machinePos) instanceof ScreenProvider provider) {
+            var listed = provider.getInteractableFluidStorages();
+            if (listed.size() > 1) {
+                var tanks = new ArrayList<FluidApi.FluidStorage>(listed.size());
+                for (var tank : listed) {
+                    if (tank != null) tanks.add(tank);
+                }
+                return List.copyOf(tanks);
+            }
+        }
+
+        var storage = internalFluidStorageAt(level, machinePos);
+        if (storage == null) return List.of();
+
+        if (storage instanceof FluidApi.MultiSlotStorage multi) {
+            var tanks = new ArrayList<FluidApi.FluidStorage>(multi.getSlotCount());
+            for (int index = 0; index < multi.getSlotCount(); index++) {
+                var slot = multi.getStorageForSlot(index);
+                if (slot != null) tanks.add(slot);
+            }
+            return List.copyOf(tanks);
+        }
+
+        // A storage with no slots of its own is one tank: index 0 is the whole thing.
+        return List.of(storage);
+    }
+
+    /**
      * One tank of the machine as a fluid storage of its own, or {@code null} while it has no such tank.
      * This is what a face of the Fluid Proxy page - and the placed plugin - proxies.
      */
     @Nullable
     public static FluidApi.FluidStorage machineTankStorage(BlockEntity owner, int tank) {
-        if (!(owner instanceof ExtensionAddonBlockEntity addon)) return null;
-        return tankStorageAt(addon.getLevel(), addon.connectedMachinePos(), tank);
-    }
-
-    /** One tank of the block at {@code machinePos}, or {@code null} while it has no such tank. */
-    @Nullable
-    public static FluidApi.FluidStorage tankStorageAt(@Nullable Level level, @Nullable BlockPos machinePos, int tank) {
-        var storage = internalFluidStorageAt(level, machinePos);
-        if (storage instanceof FluidApi.MultiSlotStorage multi) {
-            return tank >= 0 && tank < multi.getSlotCount() ? multi.getStorageForSlot(tank) : null;
-        }
-        // A storage with no slots of its own is one tank: index 0 is the whole thing.
-        return tank == 0 ? storage : null;
+        var tanks = machineTanks(owner);
+        return tank >= 0 && tank < tanks.size() ? tanks.get(tank) : null;
     }
 
     /** Number of tanks the machine has, or {@code 0} while there is none. */
     public static int machineTankCount(BlockEntity owner) {
-        var storage = machineInternalFluidStorage(owner);
-        if (storage instanceof FluidApi.MultiSlotStorage multi) return multi.getSlotCount();
-        return storage == null ? 0 : 1;
+        return machineTanks(owner).size();
     }
 
-    /**
-     * The machine's tanks as the Fluid Proxy page draws them: fluid and capacity per tank. A machine whose
-     * storage has no slots of its own is reported as a single tank.
-     */
+    /** The machine's tanks as the Fluid Proxy page draws them: fluid and capacity per tank. */
     public static List<FluidTankInfo> machineTankSnapshot(BlockEntity owner) {
-        var storage = machineInternalFluidStorage(owner);
-        if (storage == null) return List.of();
-
-        if (storage instanceof FluidApi.MultiSlotStorage multi) {
-            var tanks = new ArrayList<FluidTankInfo>(multi.getSlotCount());
-            for (int index = 0; index < multi.getSlotCount(); index++) {
-                var slot = multi.getStorageForSlot(index);
-                // a slot may answer null for "nothing here"; the page and the packet only speak non-null
-                // stacks, so an empty tank travels as FluidStack.empty() with its capacity
-                var stack = multi.getStack(index);
-                tanks.add(new FluidTankInfo(stack == null ? FluidStack.empty() : stack,
-                        slot == null ? 0 : slot.getCapacity()));
-            }
-            return List.copyOf(tanks);
+        var tanks = machineTanks(owner);
+        var snapshot = new ArrayList<FluidTankInfo>(tanks.size());
+        for (var tank : tanks) {
+            var content = tank.getContent();
+            // the page and the packet only speak non-null stacks: an empty tank travels as an empty stack
+            var stack = content.isEmpty() ? FluidStack.empty() : content.getFirst();
+            snapshot.add(new FluidTankInfo(stack, tank.getCapacity()));
         }
-
-        var content = storage.getContent();
-        var stack = content.isEmpty() ? FluidStack.empty() : content.getFirst();
-        return List.of(new FluidTankInfo(stack, storage.getCapacity()));
+        return List.copyOf(snapshot);
     }
 
     /**
