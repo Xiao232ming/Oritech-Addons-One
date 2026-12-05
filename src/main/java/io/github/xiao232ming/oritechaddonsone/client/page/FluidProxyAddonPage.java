@@ -72,10 +72,12 @@ public final class FluidProxyAddonPage implements AddonPage {
     /**
      * Height of the machine GUI the picker repaints: everything above the player inventory of Oritech's
      * machine screens. {@code OritechScreenHandler} starts the player inventory at Y 84, so the machine's
-     * own tanks and slots all live in these first 84 pixels - the page copies exactly that band out of
-     * {@link OritechMachineScreen#BACKGROUND} and puts the prompt line underneath it.
+     * own tanks and slots all live in these 84 pixels - but the last one, row 83 of
+     * {@code gui_base.png}, is the dark separator Oritech draws between the machine and the inventory.
+     * The band stops before it, so the prompt line below reads as part of the same panel instead of being
+     * cut off by a divider.
      */
-    public static final int MACHINE_BAND = 84;
+    public static final int MACHINE_BAND = 83;
 
     /** Height of the prompt line below the machine band, inside the picker panel. */
     private static final int PROMPT_BAND = AddonPickerPanel.HEIGHT - MACHINE_BAND;

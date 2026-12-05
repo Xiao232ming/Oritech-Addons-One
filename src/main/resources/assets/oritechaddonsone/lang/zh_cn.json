@@ -78,7 +78,7 @@
   "gui.oritechaddonsone.page.proxy": "物品代理",
   "gui.oritechaddonsone.page.fluid_proxy": "流体栏代理",
   "gui.oritechaddonsone.fluid_proxy.counter": "可配置数：%s/%s",
-  "gui.oritechaddonsone.fluid_proxy.prompt": "选择要代理的储罐",
+  "gui.oritechaddonsone.fluid_proxy.prompt": "选择代理目标储罐",
   "gui.oritechaddonsone.fluid_proxy.loading": "正在读取机器储罐……",
   "gui.oritechaddonsone.fluid_proxy.no_machine": "未连接机器",
   "gui.oritechaddonsone.proxy.counter": "可配置数：%s/%s",

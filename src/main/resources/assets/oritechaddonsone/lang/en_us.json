@@ -78,7 +78,7 @@
   "gui.oritechaddonsone.page.proxy": "Item Proxy",
   "gui.oritechaddonsone.page.fluid_proxy": "Fluid Proxy",
   "gui.oritechaddonsone.fluid_proxy.counter": "Configurable: %s/%s",
-  "gui.oritechaddonsone.fluid_proxy.prompt": "Select the tank to proxy",
+  "gui.oritechaddonsone.fluid_proxy.prompt": "Select the target tank to proxy",
   "gui.oritechaddonsone.fluid_proxy.loading": "Reading the machine tanks...",
   "gui.oritechaddonsone.fluid_proxy.no_machine": "No machine connected",
   "gui.oritechaddonsone.proxy.counter": "Configurable: %s/%s",
