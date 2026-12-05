@@ -1,6 +1,6 @@
 {
   "parent": "oritechaddonsone:block/fluid_proxy_addon",
   "textures": {
-    "0": "oritech:block/colored/machine_inventory_proxy_addon_netherite"
+    "0": "oritechaddonsone:block/colored/fluid_proxy_addon_netherite"
   }
 }
