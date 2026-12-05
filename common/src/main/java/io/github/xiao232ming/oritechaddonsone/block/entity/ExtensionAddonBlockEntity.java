@@ -36,6 +36,8 @@ import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.blocks.pipes.GenericPipeBlock;
 import rearth.oritech.block.blocks.pipes.energy.EnergyPipeBlock;
 import rearth.oritech.block.blocks.pipes.energy.EnergyPipeConnectionBlock;
+import rearth.oritech.block.blocks.pipes.energy.SuperConductorBlock;
+import rearth.oritech.block.blocks.pipes.energy.SuperConductorConnectionBlock;
 import rearth.oritech.init.BlockContent;
 import rearth.oritech.api.networking.NetworkedBlockEntity;
 import rearth.oritech.api.networking.SyncType;
@@ -1246,9 +1248,12 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     protected boolean isEnergyInputActive() {
-        return hasAcceptorPlugin()
-                && isMachineAddonUsed()
-                && getControllerEntity() instanceof MachineAddonController;
+        return isConnectedAcceptor() && getControllerEntity() instanceof MachineAddonController;
+    }
+
+    /** True while an acceptor plugin is stored and the machine has taken this addon as one of its own. */
+    private boolean isConnectedAcceptor() {
+        return hasAcceptorPlugin() && isMachineAddonUsed();
     }
 
     /** True while Oritech considers this block a connected addon (always false for the wireless ones). */
@@ -1263,30 +1268,34 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
-     * True while the active acceptor plugin overlay has to be drawn on this block: an acceptor plugin is
-     * stored, the machine has taken this addon as one of its own, and an energy pipe is connected to it.
+     * True while the active acceptor plugin overlay has to be drawn on this block: a connected acceptor
+     * plugin is stored and an energy cable is attached to one of its faces.
      * <p>
-     * The pipe is read from its own block state rather than through the energy API: the overlay is meant to
-     * show where energy really comes in, and a pipe that only touches this block (a duct, or a side the
+     * The cable is read from its own block state rather than through the energy API: the overlay is meant to
+     * show where energy really comes in, and a cable that only touches this block (a duct, or a side the
      * player turned off with a wrench) feeds nothing.
      */
     private boolean showsEnergyInput() {
-        return hasAcceptorPlugin() && isMachineAddonUsed() && hasConnectedEnergyPipe();
+        return isConnectedAcceptor() && hasConnectedEnergyCable();
     }
 
     /**
-     * True while an Oritech energy pipe is attached to one of this block's faces and connected towards it.
-     * The framed energy pipes and the pipe connection blocks are subclasses of these two, so they count as
-     * well; the ducts and the fluid/item pipes cannot connect to a machine and are therefore ignored.
+     * True while an Oritech energy cable is attached to one of this block's faces and connected towards it.
+     * The framed variants and the connection blocks of the energy pipes and superconductors are subclasses
+     * of these four, so they count as well; the ducts cannot connect to a machine, and the fluid/item pipes
+     * are no energy cables at all.
      */
-    private boolean hasConnectedEnergyPipe() {
+    private boolean hasConnectedEnergyCable() {
         if (level == null) return false;
 
         for (var direction : Direction.values()) {
             var pipePos = worldPosition.relative(direction);
             var pipeState = level.getBlockState(pipePos);
             if (!(pipeState.getBlock() instanceof GenericPipeBlock pipe)) continue;
-            if (!(pipe instanceof EnergyPipeBlock) && !(pipe instanceof EnergyPipeConnectionBlock)) continue;
+            if (!(pipe instanceof EnergyPipeBlock || pipe instanceof EnergyPipeConnectionBlock
+                    || pipe instanceof SuperConductorBlock || pipe instanceof SuperConductorConnectionBlock)) {
+                continue;
+            }
 
             var property = pipe.directionToProperty(direction.getOpposite());
             if (pipeState.getValue(property) >= GenericPipeBlock.CONNECTION) return true;
