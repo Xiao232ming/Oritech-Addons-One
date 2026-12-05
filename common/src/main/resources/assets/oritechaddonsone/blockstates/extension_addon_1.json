@@ -276,6 +276,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
@@ -288,6 +289,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
@@ -299,6 +301,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
@@ -311,6 +314,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
@@ -322,6 +326,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
@@ -332,6 +337,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true"
       },
       "apply": {
