@@ -33,7 +33,6 @@ import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.widgets.ItemWidget;
 import rearth.oritech.api.screen.widgets.LabelWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
-import rearth.oritech.client.ui.OritechMachineScreen;
 import rearth.oritech.init.BlockContent;
 import rearth.oritech.util.ColorHelper;
 
@@ -81,27 +80,16 @@ public final class FluidProxyAddonPage implements AddonPage {
             ResourceLocation.fromNamespaceAndPath("oritechaddonsone", "textures/block/tank_addon.png");
 
     /**
-     * Height of the machine GUI the picker repaints: everything above the player inventory of Oritech's
-     * machine screens. {@code OritechScreenHandler} starts the player inventory at Y 84, so the machine's
-     * own tanks and slots all live in these 84 pixels - but the last one, row 83 of
-     * {@code gui_base.png}, is the dark separator Oritech draws between the machine and the inventory.
-     * The band stops before it, so the prompt line below reads as part of the same panel instead of being
-     * cut off by a divider.
+     * Height of the tank area inside the picker panel: everything above the prompt line. It is the height
+     * of Oritech's machine GUI above its player inventory (Y 84), minus the dark separator row the machine
+     * background draws there - the picker does not paint that background, and the prompt line sits in the
+     * resulting band without a divider above it.
      */
     public static final int MACHINE_BAND = 83;
 
     /** Height of the prompt line below the machine band, inside the picker panel. */
     private static final int PROMPT_BAND = AddonPickerPanel.HEIGHT - MACHINE_BAND;
 
-    /**
-     * Height of {@link OritechMachineScreen#BACKGROUND}: Oritech's {@code gui_base.png} is 176x166, which
-     * is also the size it passes to its widget screens. Only the top {@link #MACHINE_BAND} pixels of it are
-     * drawn; the rest is the player inventory area, which belongs to this GUI and not to the machine.
-     */
-    private static final int MACHINE_GUI_HEIGHT = 166;
-
-    /** Frame drawn around the modal panel, so Oritech's light panel reads against our light grey body. */
-    private static final int PANEL_FRAME = 2;
 
     /**
      * Height of the title label and the padding of its text: Oritech's own title bar builds a 14 pixel
@@ -222,14 +210,10 @@ public final class FluidProxyAddonPage implements AddonPage {
         int panelX = context.screenX(placed.innerX());
         int panelY = context.screenY(placed.innerY());
 
-        new SurfaceWidget(panelX - PANEL_FRAME, panelY - PANEL_FRAME,
-                AddonPickerPanel.WIDTH + 2 * PANEL_FRAME, AddonPickerPanel.HEIGHT + 2 * PANEL_FRAME,
-                OritechSurface.PANEL_DARK).render(graphics, 0, 0, 0f);
-
-        drawMachineBand(graphics, panelX, panelY);
-
-        // the prompt line lives in the band below the machine GUI, on Oritech's own light panel
-        new SurfaceWidget(panelX, panelY + MACHINE_BAND, AddonPickerPanel.WIDTH, PROMPT_BAND, OritechSurface.PANEL)
+        // One light panel for the whole picker: the machine's own GUI background would bring its dark
+        // border and the separator above its player inventory, i.e. an outline and a divider this page does
+        // not want - the tanks are drawn on Oritech's panel surface instead.
+        new SurfaceWidget(panelX, panelY, AddonPickerPanel.WIDTH, AddonPickerPanel.HEIGHT, OritechSurface.PANEL)
                 .render(graphics, 0, 0, 0f);
 
         var view = FluidProxyState.view(menu.position());
@@ -247,15 +231,6 @@ public final class FluidProxyAddonPage implements AddonPage {
         header(graphics, context, menu, placed, !modal);
     }
 
-    /**
-     * The machine's GUI band: the first {@link #MACHINE_BAND} pixels of Oritech's machine screen
-     * background, drawn 1:1 so the machine's own tanks land on their own coordinates.
-     */
-    private static void drawMachineBand(GuiGraphics graphics, int panelX, int panelY) {
-        graphics.blit(OritechMachineScreen.BACKGROUND, panelX, panelY,
-                AddonPickerPanel.WIDTH, MACHINE_BAND, 0F, 0F,
-                AddonPickerPanel.WIDTH, MACHINE_BAND, AddonPickerPanel.WIDTH, MACHINE_GUI_HEIGHT);
-    }
 
     /**
      * The machine's tanks, each at the rectangle its own GUI draws it in. The fluid, its colour and its

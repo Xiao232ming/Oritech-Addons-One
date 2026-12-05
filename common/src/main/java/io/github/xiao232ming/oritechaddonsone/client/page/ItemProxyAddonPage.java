@@ -89,8 +89,6 @@ public final class ItemProxyAddonPage implements AddonPage {
     public static final int PANEL_HEIGHT = AddonPickerPanel.HEIGHT;
     public static final int PROMPT_Y = AddonPickerPanel.PROMPT_Y;
     public static final int ICON_SIZE = AddonPickerPanel.ICON_SIZE;
-    /** Frame drawn around the panel, so Oritech's light panel reads against our light grey body. */
-    private static final int PANEL_FRAME = 2;
     /**
      * Size of the selection plate Oritech puts inside a slot of its inventory proxy screen, and its
      * offset inside the 16x16 cell - its screen builds
@@ -299,13 +297,10 @@ public final class ItemProxyAddonPage implements AddonPage {
 
     /**
      * The bedrock panel of the configuration page: Oritech's own {@link OritechSurface#PANEL} nine patch,
-     * drawn twice - a darker copy as the frame around it, exactly the way Oritech's widget screens stack
-     * their {@code SurfaceWidget}s. Called inside the page's translated pose, so the panel sits at the
-     * page's own {@code (0, 0)}.
+     * the same panel Oritech's inventory proxy screen draws and without a frame around it. Called inside
+     * the page's translated pose, so the panel sits at the page's own {@code (0, 0)}.
      */
     private static void drawPanel(GuiGraphics graphics) {
-        new SurfaceWidget(-PANEL_FRAME, -PANEL_FRAME, PANEL_WIDTH + 2 * PANEL_FRAME, PANEL_HEIGHT + 2 * PANEL_FRAME,
-                OritechSurface.PANEL_DARK).render(graphics, 0, 0, 0f);
         new SurfaceWidget(0, 0, PANEL_WIDTH, PANEL_HEIGHT, OritechSurface.PANEL).render(graphics, 0, 0, 0f);
     }
 

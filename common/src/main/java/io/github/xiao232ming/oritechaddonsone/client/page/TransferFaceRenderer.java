@@ -47,8 +47,6 @@ public final class TransferFaceRenderer {
     private static final int FILTER_WIDTH = 60;
     private static final int FILTER_HEIGHT = 12;
     private static final int FILTER_Y = 72;
-    /** Frame drawn around Oritech's panel, as on the other configuration pages. */
-    private static final int PANEL_FRAME = 2;
 
     /** The prompt line of a configurable face, and the one of the face the plugin itself occupies. */
     private static final String PROMPT_KEY = "gui.oritechaddonsone.transfer.prompt";
@@ -134,10 +132,8 @@ public final class TransferFaceRenderer {
         return mouseX >= x && mouseX < x + FILTER_WIDTH && mouseY >= y && mouseY < y + FILTER_HEIGHT;
     }
 
-    /** The panel itself: Oritech's nine patch inside a darker frame, as on the cube net page. */
+    /** The panel itself: Oritech's own nine patch, without a frame around it. */
     private static void drawPanel(GuiGraphics graphics) {
-        new SurfaceWidget(-PANEL_FRAME, -PANEL_FRAME, AddonPickerPanel.WIDTH + 2 * PANEL_FRAME,
-                AddonPickerPanel.HEIGHT + 2 * PANEL_FRAME, OritechSurface.PANEL_DARK).render(graphics, 0, 0, 0f);
         new SurfaceWidget(0, 0, AddonPickerPanel.WIDTH, AddonPickerPanel.HEIGHT, OritechSurface.PANEL)
                 .render(graphics, 0, 0, 0f);
     }

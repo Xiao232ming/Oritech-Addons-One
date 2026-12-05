@@ -46,12 +46,11 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
 
     /**
      * Size of the compact GUI a <b>placed</b> fluid proxy plugin gets: the tank picker panel (176x100, the
-     * size of Oritech's inventory proxy screen) with its 2px frame, and the 28px title icon above it - the
-     * plugin is not a container of plugins and has exactly one page, so it shows no addon panel and no tab
-     * strip (see {@link #compact}).
+     * size of Oritech's inventory proxy screen) and the 28px title icon above it. The panel itself carries
+     * the whole look - no frame, no addon panel behind it and no tab strip (see {@link #compact}).
      */
-    private static final int COMPACT_WIDTH = AddonPickerPanel.WIDTH + 4;
-    private static final int COMPACT_HEIGHT = AddonPickerPanel.HEIGHT + 4 + AddonPickerPanel.ICON_SIZE + 2;
+    private static final int COMPACT_WIDTH = AddonPickerPanel.WIDTH;
+    private static final int COMPACT_HEIGHT = AddonPickerPanel.HEIGHT + AddonPickerPanel.ICON_SIZE + 2;
 
     private final ExtensionAddonLayout layout;
     private final AddonTabStrip tabs;
