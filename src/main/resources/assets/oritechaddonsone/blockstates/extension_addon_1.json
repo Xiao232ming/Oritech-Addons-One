@@ -2668,6 +2668,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2681,6 +2682,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2693,6 +2695,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2706,6 +2709,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2718,6 +2722,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2729,6 +2734,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "orange"
       },
@@ -2742,6 +2748,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2755,6 +2762,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2767,6 +2775,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2780,6 +2789,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2792,6 +2802,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2803,6 +2814,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "diamond"
       },
@@ -2816,6 +2828,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2829,6 +2842,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2841,6 +2855,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2854,6 +2869,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2866,6 +2882,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2877,6 +2894,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "camo"
       },
@@ -2890,6 +2908,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2903,6 +2922,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2915,6 +2935,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2928,6 +2949,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2940,6 +2962,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2951,6 +2974,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "fluxite"
       },
@@ -2964,6 +2988,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -2977,6 +3002,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -2989,6 +3015,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -3002,6 +3029,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -3014,6 +3042,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -3025,6 +3054,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "white"
       },
@@ -3038,6 +3068,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3051,6 +3082,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3063,6 +3095,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3076,6 +3109,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3088,6 +3122,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3099,6 +3134,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "industrial"
       },
@@ -3112,6 +3148,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3125,6 +3162,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3137,6 +3175,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3150,6 +3189,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3162,6 +3202,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3173,6 +3214,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "netherite"
       },
@@ -3186,6 +3228,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3199,6 +3242,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3211,6 +3255,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3224,6 +3269,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3236,6 +3282,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3247,6 +3294,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "redstone"
       },
@@ -3260,6 +3308,7 @@
       "when": {
         "placement": "vertical",
         "facing": "north",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
@@ -3273,6 +3322,7 @@
       "when": {
         "placement": "vertical",
         "facing": "south",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
@@ -3285,6 +3335,7 @@
       "when": {
         "placement": "vertical",
         "facing": "east",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
@@ -3298,6 +3349,7 @@
       "when": {
         "placement": "vertical",
         "facing": "west",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
@@ -3310,6 +3362,7 @@
     {
       "when": {
         "placement": "bottom",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
@@ -3321,6 +3374,7 @@
     {
       "when": {
         "placement": "top",
+        "addon_used": "true",
         "energy_input": "true",
         "color": "sculk"
       },
