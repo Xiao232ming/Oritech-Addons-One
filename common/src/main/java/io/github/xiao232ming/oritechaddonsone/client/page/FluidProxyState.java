@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 import dev.architectury.fluid.FluidStack;
 
@@ -18,6 +17,7 @@ import rearth.oritech.api.networking.NetworkManager;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.FluidTankInfo;
+import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 
@@ -45,7 +45,7 @@ public final class FluidProxyState {
     public static final int PLACED_PLUGIN = FluidProxyNetworking.PLACED_PLUGIN;
 
     /** Tanks the server sent, keyed by block identity (dimension + position). */
-    private static final Map<GlobalPos, List<FluidTankInfo>> TANKS = new HashMap<>();
+    private static final Map<GlobalPos, TankView> TANKS = new HashMap<>();
 
     /** Position of the open picker, or {@code null}. */
     @Nullable
@@ -100,11 +100,6 @@ public final class FluidProxyState {
         return openPos != null && openPos.equals(pos);
     }
 
-    /** True while exactly this face's picker is open. */
-    public static boolean isOpen(BlockPos pos, int face) {
-        return Objects.equals(openPos, pos) && openFace == face;
-    }
-
     /** The face whose picker is open, or {@link #PLACED_PLUGIN}. Only meaningful while {@link #isOpen} is true. */
     public static int openFace() {
         return openFace;
@@ -119,8 +114,26 @@ public final class FluidProxyState {
 
     // ------------------------------------------------------------------ tank snapshot
 
+    /**
+     * What the server last sent for one block: the machine's tanks and the gauges the machine's own GUI
+     * draws them in (see {@link MachineTankLayout}). Both travel together because the page repaints that
+     * GUI, so a tank without its rectangle could not be drawn at all.
+     */
+    public record TankView(List<FluidTankInfo> tanks, List<MachineTankLayout.Gauge> gauges) {
+
+        /** The gauge of the given tank, or {@code null} while the layout does not place it. */
+        @Nullable
+        public MachineTankLayout.Gauge gaugeOf(int tank) {
+            for (var gauge : gauges) {
+                if (gauge.tank() == tank) return gauge;
+            }
+            return null;
+        }
+    }
+
     /** Stores a snapshot the server sent, pairing the two parallel lists back into one tank list. */
-    public static void putTanks(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities) {
+    public static void putTanks(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities,
+            List<MachineTankLayout.Gauge> gauges) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
 
@@ -129,12 +142,12 @@ public final class FluidProxyState {
             var capacity = i < capacities.size() ? capacities.get(i) : 0;
             tanks.add(new FluidTankInfo(stacks.get(i), capacity));
         }
-        TANKS.put(GlobalPos.of(level.dimension(), pos.immutable()), List.copyOf(tanks));
+        TANKS.put(GlobalPos.of(level.dimension(), pos.immutable()), new TankView(List.copyOf(tanks), gauges));
     }
 
     /** The tanks last sent for this block, or {@code null} while the server has not answered yet. */
     @Nullable
-    public static List<FluidTankInfo> tanks(BlockPos pos) {
+    public static TankView view(BlockPos pos) {
         var level = Minecraft.getInstance().level;
         if (level == null) return null;
         return TANKS.get(GlobalPos.of(level.dimension(), pos));

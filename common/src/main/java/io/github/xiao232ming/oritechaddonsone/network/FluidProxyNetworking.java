@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FluidTankInfo;
+import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 
 /**
@@ -136,7 +137,8 @@ public final class FluidProxyNetworking {
 
             var tanks = addon.fluidTankSnapshot();
             NetworkManager.sendPlayerHandle(
-                    new TankSnapshot(packet.pos(), stacks(tanks), capacities(tanks)), serverPlayer);
+                    new TankSnapshot(packet.pos(), stacks(tanks), capacities(tanks), addon.fluidTankLayout()),
+                    serverPlayer);
         }
     }
 
@@ -180,26 +182,44 @@ public final class FluidProxyNetworking {
     // ------------------------------------------------------------------ server -> client
 
     /**
-     * The tanks of the machine: the fluid and the capacity of every tank, in two parallel lists so one
-     * packet can carry a machine's whole tank layout without a nested codec.
+     * The tanks of the machine plus where the machine's own GUI draws them: the fluid and the capacity of
+     * every tank in two parallel lists, and one {@link MachineTankLayout.Gauge} per tank in the GUI
+     * coordinates of that machine.
      * <p>
-     * An empty tank travels as {@link FluidStack#empty()}; its capacity is still sent, so the client can
-     * draw an empty gauge of the right size.
+     * The gauges travel with the snapshot because they are the layout of the <b>machine</b> - Oritech keeps
+     * it in the machine's screen handler, which only the server side of this addon can look a block up for -
+     * and the page repaints the machine's GUI rather than a grid of its own. An empty tank travels as
+     * {@link FluidStack#empty()}; its capacity is still sent, so the client can draw an empty gauge of the
+     * right size.
      */
-    public record TankSnapshot(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities)
-            implements CustomPacketPayload {
+    public record TankSnapshot(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities,
+            List<MachineTankLayout.Gauge> gauges) implements CustomPacketPayload {
 
         public static final Type<TankSnapshot> TYPE = new Type<>(PayloadIds.id("fluid_proxy_tank_snapshot"));
+
+        /** One gauge: its tank and the rectangle the machine's GUI draws that tank in. */
+        public static final StreamCodec<RegistryFriendlyByteBuf, MachineTankLayout.Gauge> GAUGE_CODEC =
+                StreamCodec.composite(
+                        ByteBufCodecs.VAR_INT, MachineTankLayout.Gauge::tank,
+                        ByteBufCodecs.VAR_INT, MachineTankLayout.Gauge::x,
+                        ByteBufCodecs.VAR_INT, MachineTankLayout.Gauge::y,
+                        ByteBufCodecs.VAR_INT, MachineTankLayout.Gauge::width,
+                        ByteBufCodecs.VAR_INT, MachineTankLayout.Gauge::height,
+                        MachineTankLayout.Gauge::new);
+
         public static final StreamCodec<RegistryFriendlyByteBuf, TankSnapshot> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TankSnapshot::pos,
                 NetworkManager.FLUID_STACK_STREAM_CODEC.apply(ByteBufCodecs.list()), TankSnapshot::stacks,
                 ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), TankSnapshot::capacities,
+                GAUGE_CODEC.apply(ByteBufCodecs.list()), TankSnapshot::gauges,
                 TankSnapshot::new);
 
-        public TankSnapshot(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities) {
+        public TankSnapshot(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities,
+                List<MachineTankLayout.Gauge> gauges) {
             this.pos = pos;
             this.stacks = List.copyOf(stacks);
             this.capacities = List.copyOf(capacities);
+            this.gauges = List.copyOf(gauges);
         }
 
         @Override
@@ -208,7 +228,7 @@ public final class FluidProxyNetworking {
         }
 
         public static void handle(TankSnapshot packet, Level level, RegistryAccess registryAccess) {
-            ClientHandler.deliver(packet.pos(), packet.stacks(), packet.capacities());
+            ClientHandler.deliver(packet.pos(), packet.stacks(), packet.capacities(), packet.gauges());
         }
     }
 
@@ -240,16 +260,18 @@ public final class FluidProxyNetworking {
      * defaults to a no-op, so a dedicated server can load this class without ever touching a client class.
      */
     public interface ClientHandler {
-        void tanks(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities);
+        void tanks(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities,
+                List<MachineTankLayout.Gauge> gauges);
 
         /** Hands the snapshot to the installed handler (no-op on a dedicated server). */
-        static void deliver(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities) {
-            clientHandler.tanks(pos, stacks, capacities);
+        static void deliver(BlockPos pos, List<FluidStack> stacks, List<Integer> capacities,
+                List<MachineTankLayout.Gauge> gauges) {
+            clientHandler.tanks(pos, stacks, capacities, gauges);
         }
     }
 
     /** Replaced by the client setup; stays a no-op on a dedicated server. */
-    private static ClientHandler clientHandler = (pos, stacks, capacities) -> {
+    private static ClientHandler clientHandler = (pos, stacks, capacities, gauges) -> {
     };
 
     public static void setClientHandler(ClientHandler handler) {
