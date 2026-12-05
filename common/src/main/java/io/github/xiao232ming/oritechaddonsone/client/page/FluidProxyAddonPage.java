@@ -32,6 +32,7 @@ import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
 import rearth.oritech.client.ui.OritechMachineScreen;
+import rearth.oritech.init.BlockContent;
 import rearth.oritech.util.ColorHelper;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
@@ -72,7 +73,7 @@ public final class FluidProxyAddonPage implements AddonPage {
 
     private static final String LABEL_KEY = "gui.oritechaddonsone.page." + ID;
 
-    /** Tab icon: the tank addon's own texture, per the "reuse the tank addon art" decision. */
+    /** Fallback tab texture; the tab draws Oritech's portable tank item instead (see {@link #iconStack()}). */
     private static final ResourceLocation ICON =
             ResourceLocation.fromNamespaceAndPath("oritechaddonsone", "textures/block/tank_addon.png");
 
@@ -126,6 +127,16 @@ public final class FluidProxyAddonPage implements AddonPage {
     @Override
     public ResourceLocation icon() {
         return ICON;
+    }
+
+    /**
+     * The tab shows Oritech's portable tank item ({@code oritech:small_tank_block}, "Portable Tank"): the
+     * plugin proxies exactly that kind of tank, and the item renderer draws it the way the creative
+     * inventory does (see {@link AddonPage#iconStack()}).
+     */
+    @Override
+    public ItemStack iconStack() {
+        return new ItemStack(BlockContent.SMALL_TANK_ITEM);
     }
 
     // ------------------------------------------------------------------ drawing

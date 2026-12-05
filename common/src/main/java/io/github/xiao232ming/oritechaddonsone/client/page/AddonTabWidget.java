@@ -1,6 +1,9 @@
 package io.github.xiao232ming.oritechaddonsone.client.page;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
+
+import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.screen.UIComponent;
 import rearth.oritech.api.screen.widgets.TextureWidget;
@@ -14,7 +17,9 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
  * The tab is a Oritech {@link UIComponent}, so hit testing and the tooltip come from Oritech's widget API;
  * only the tab shape itself is painted with plain fills, because it has to match the bevel of the
  * procedural panel (Oritech's own surfaces are nine patches of its bedrock theme and would not fit). The
- * icon is drawn by Oritech's {@link TextureWidget}.
+ * icon is either the page's item ({@link AddonPage#iconStack()}, drawn by the item renderer so it looks
+ * exactly like it does in the creative inventory) or, for a page without one, Oritech's
+ * {@link TextureWidget}.
  * <p>
  * Coordinates are screen coordinates: the tab sits at the panel's right border and - for
  * {@value ExtensionAddonLayout#TAB_OVERLAP} pixels - inside it, which is what makes the selected tab look
@@ -33,6 +38,10 @@ public final class AddonTabWidget extends UIComponent {
     private final AddonPage page;
     private final int index;
     private final Runnable onSelect;
+    /** Item the page draws instead of a texture, or empty while the tab uses the page's icon texture. */
+    private final ItemStack iconStack;
+    /** Texture icon of a page without an item icon; {@code null} while {@link #iconStack} is used. */
+    @Nullable
     private final TextureWidget icon;
 
     /** X of the panel's right border, needed to paint the panel pixels back over an unselected tab. */
@@ -44,8 +53,11 @@ public final class AddonTabWidget extends UIComponent {
         this.page = page;
         this.index = index;
         this.onSelect = onSelect;
-        this.icon = new TextureWidget(0, 0, ExtensionAddonLayout.TAB_ICON_SIZE, ExtensionAddonLayout.TAB_ICON_SIZE,
-                page.icon(), ExtensionAddonLayout.TAB_ICON_SIZE, ExtensionAddonLayout.TAB_ICON_SIZE);
+        this.iconStack = page.iconStack();
+        this.icon = iconStack.isEmpty()
+                ? new TextureWidget(0, 0, ExtensionAddonLayout.TAB_ICON_SIZE, ExtensionAddonLayout.TAB_ICON_SIZE,
+                        page.icon(), ExtensionAddonLayout.TAB_ICON_SIZE, ExtensionAddonLayout.TAB_ICON_SIZE)
+                : null;
         this.withTooltip(page.tooltip());
     }
 
@@ -77,13 +89,17 @@ public final class AddonTabWidget extends UIComponent {
     @Override
     public void setPosition(int x, int y) {
         super.setPosition(x, y);
-        this.icon.setPosition(x + ICON_OFFSET_X, y + ICON_OFFSET_Y);
+        if (icon != null) this.icon.setPosition(x + ICON_OFFSET_X, y + ICON_OFFSET_Y);
     }
 
     @Override
     protected void renderContent(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         drawTab(graphics, isMouseOver(mouseX, mouseY));
-        this.icon.render(graphics, mouseX, mouseY, delta);
+        if (icon != null) {
+            this.icon.render(graphics, mouseX, mouseY, delta);
+        } else {
+            graphics.renderItem(iconStack, this.x + ICON_OFFSET_X, this.y + ICON_OFFSET_Y);
+        }
     }
 
     /**
