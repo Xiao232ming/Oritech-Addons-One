@@ -392,21 +392,24 @@ public final class FluidProxyAddonPage implements AddonPage {
         int left = context.screenX(iconPanelX);
         int top = context.screenY(placed.iconY());
 
+        // the label first: a widget's surface is drawn expanded by its padding, so the label's panel
+        // reaches into the icon's box - Oritech adds the two in this order too, which lets the icon's own
+        // surface cover that overlap instead of the name cutting a notch into the icon
+        if (title != null) {
+            int labelX = left + AddonPickerPanel.ICON_SIZE + TITLE_ICON_PADDING + 6;
+            var label = new LabelWidget(labelX, top + 9, labelWidth, TITLE_LABEL_HEIGHT, title);
+            label.withSurface(OritechSurface.PANEL);
+            label.withPadding(Insets.of(5, 0, 1, 10));
+            label.withDarkColor();
+            label.render(graphics, 0, 0, 0f);
+        }
+
         var iconWidget = new ItemWidget(left, top, AddonPickerPanel.ICON_SIZE, icon(menu));
         iconWidget.withSurface(OritechSurface.PANEL);
         iconWidget.withPadding(Insets.of(0, TITLE_ICON_PADDING, TITLE_ICON_PADDING + 1, TITLE_ICON_PADDING));
         iconWidget.withShowOverlay(false);
         iconWidget.withTooltipFromStack(false);
         iconWidget.render(graphics, 0, 0, 0f);
-
-        if (title == null) return;
-
-        int labelX = left + AddonPickerPanel.ICON_SIZE + TITLE_ICON_PADDING + 6;
-        var label = new LabelWidget(labelX, top + 9, labelWidth, TITLE_LABEL_HEIGHT, title);
-        label.withSurface(OritechSurface.PANEL);
-        label.withPadding(Insets.of(5, 0, 1, 10));
-        label.withDarkColor();
-        label.render(graphics, 0, 0, 0f);
     }
 
     /** The title of the page on this GUI: the name of the plugin block. */
