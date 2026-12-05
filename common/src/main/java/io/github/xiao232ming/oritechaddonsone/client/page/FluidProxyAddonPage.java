@@ -99,6 +99,14 @@ public final class FluidProxyAddonPage implements AddonPage {
     /** Frame drawn around the modal panel, so Oritech's light panel reads against our light grey body. */
     private static final int PANEL_FRAME = 2;
 
+    /**
+     * Height of the title label and the padding of its text: Oritech's own title bar builds a 14 pixel
+     * label next to the 28 pixel icon ({@code OritechWidgetScreen#addTitle}), so the name is drawn on the
+     * same surface and in the same size as on Oritech's inventory proxy screen.
+     */
+    private static final int TITLE_LABEL_HEIGHT = 14;
+    private static final int TITLE_LABEL_PADDING = 5;
+
     // ------------------------------------------------------------------ Oritech's tank gauge look
 
     /**
@@ -230,7 +238,7 @@ public final class FluidProxyAddonPage implements AddonPage {
             prompt(graphics, font, panelX, panelY);
         }
 
-        header(graphics, context, menu, placed);
+        header(graphics, context, menu, placed, !modal);
     }
 
     /**
@@ -375,9 +383,32 @@ public final class FluidProxyAddonPage implements AddonPage {
     }
 
     /** The plugin's own item as the panel's title icon, like Oritech's widget screens. */
+    /**
+     * The header above the picker: the plugin's item as the panel's title icon, like Oritech's widget
+     * screens. A placed plugin gets Oritech's whole title bar - the 28x28 icon box and, to its right, the
+     * plugin's name on a panel label ({@code OritechWidgetScreen#addTitle}) - which is the size and
+     * arrangement Oritech's own inventory proxy screen labels itself with. The Extension Addon's panel
+     * already carries a title of its own, so the modal picker of that page shows the icon alone.
+     */
     private static void header(GuiGraphics graphics, AddonPageContext context, ExtensionAddonMenu menu,
-            AddonPickerPanel.Placed placed) {
-        int left = context.screenX(placed.iconX());
+            AddonPickerPanel.Placed placed, boolean titled) {
+        var font = Minecraft.getInstance().font;
+        var title = titled ? title(menu) : null;
+        var labelWidth = title == null ? 0 : font.width(title) + TITLE_LABEL_PADDING * 2;
+
+        // Oritech puts the title bar slightly right of centre, and right aligns it when the name is long
+        int iconPanelX = placed.innerX();
+        if (title == null) {
+            iconPanelX = placed.iconX();
+        } else {
+            var combined = AddonPickerPanel.ICON_SIZE + labelWidth + 2;
+            var offset = title.getString().length() > 15
+                    ? AddonPickerPanel.WIDTH - combined
+                    : (AddonPickerPanel.WIDTH - combined) * 65 / 100;
+            iconPanelX += Math.max(0, offset);
+        }
+
+        int left = context.screenX(iconPanelX);
         int top = context.screenY(placed.iconY());
 
         new SurfaceWidget(left, top, AddonPickerPanel.ICON_SIZE, AddonPickerPanel.ICON_SIZE, OritechSurface.PANEL)
@@ -386,6 +417,24 @@ public final class FluidProxyAddonPage implements AddonPage {
                 .render(graphics, 0, 0, 0f);
 
         graphics.renderItem(icon(menu), left + AddonPickerPanel.ICON_PADDING, top + AddonPickerPanel.ICON_PADDING);
+
+        if (title == null) return;
+
+        int labelX = left + AddonPickerPanel.ICON_SIZE + AddonPickerPanel.ICON_PADDING + 6;
+        int labelY = top + 9;
+        new SurfaceWidget(labelX, labelY, labelWidth, TITLE_LABEL_HEIGHT, OritechSurface.PANEL)
+                .render(graphics, 0, 0, 0f);
+        graphics.drawString(font, title, labelX + TITLE_LABEL_PADDING, labelY + 3,
+                AddonPanelStyle.PANEL_TEXT, false);
+    }
+
+    /** The title of the page on this GUI: the name of the plugin block. */
+    @Nullable
+    private static Component title(ExtensionAddonMenu menu) {
+        var block = menu.addonBlock();
+        if (block == null) return null;
+        var name = block.getName();
+        return name.getString().isEmpty() ? null : name;
     }
 
     private static ItemStack icon(ExtensionAddonMenu menu) {
