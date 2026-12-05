@@ -17,8 +17,8 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
  * though every panel space check passed. The screen space helpers are the only supported way to turn a
  * page coordinate into a pixel position.
  */
-public record AddonPageContext(ExtensionAddonMenu menu, ExtensionAddonLayout layout, int left, int top) {
-
+public record AddonPageContext(ExtensionAddonMenu menu, ExtensionAddonLayout layout, int left, int top,
+                               int panelWidth, int panelHeight) {
     /** X of the plugin slot with the given index, in screen space. */
     public int slotX(int index) {
         return screenX(layout.slotX(index));
@@ -42,14 +42,20 @@ public record AddonPageContext(ExtensionAddonMenu menu, ExtensionAddonLayout lay
         return top + panelY;
     }
 
-    /** Width of the panel body (without the tab strip on its right edge). */
+    /**
+     * Width of the panel body (without the tab strip on its right edge), i.e. the width of the window a
+     * page may draw in: the addon panel for the addon GUI, the picker panel for the compact GUI of a placed
+     * plugin (see {@code ExtensionAddonScreen}).
+     */
+    @Override
     public int panelWidth() {
-        return ExtensionAddonLayout.WIDTH;
+        return panelWidth;
     }
 
-    /** Height of the panel body. */
+    /** Height of the panel body; see {@link #panelWidth()}. */
+    @Override
     public int panelHeight() {
-        return layout.imageHeight();
+        return panelHeight;
     }
 
     /** Right edge of the panel body, in screen space (exclusive). */
