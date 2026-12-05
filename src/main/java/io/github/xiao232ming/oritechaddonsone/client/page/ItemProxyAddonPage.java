@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
@@ -101,15 +102,8 @@ public final class ItemProxyAddonPage implements AddonPage {
     public static final int PLATE_OFFSET = 3;
 
     /**
-     * Icon of the tab: a chest front with a latch and a keyhole
-     * ({@code oritechaddonsone:textures/gui/item_proxy_tab.png}, 16x16).
-     * <p>
-     * Vanilla has no standalone chest-front sprite (the chest is drawn by a block entity renderer from a
-     * 64x64 atlas), and Oritech's own inventory proxy addon texture is a 1.5x1.5 pixel palette patch that
-     * reads as plain orange at icon size. The icon was therefore composed by hand in the vanilla chest
-     * colours - wooden planks, a darker lid seam, the metal latch with the keyhole - which is the "chest
-     * front including the lock" the tab is meant to be recognised by, and it is the same size as the
-     * existing wireless tab icon.
+     * Fallback texture of the tab ({@code oritechaddonsone:textures/gui/item_proxy_tab.png}, 16x16), kept
+     * for {@link #icon()}; the tab itself draws the vanilla chest item (see {@link #iconStack()}).
      */
     private static final Identifier ICON =
             Identifier.fromNamespaceAndPath("oritechaddonsone", "textures/gui/item_proxy_tab.png");
@@ -127,6 +121,16 @@ public final class ItemProxyAddonPage implements AddonPage {
     @Override
     public Identifier icon() {
         return ICON;
+    }
+
+    /**
+     * The tab shows the vanilla chest item itself: it is the icon players know for "a chest", and the item
+     * renderer draws it in 3D at the tab's 16x16 - no hand painted copy needed (see
+     * {@link AddonPage#iconStack()}).
+     */
+    @Override
+    public ItemStack iconStack() {
+        return new ItemStack(Items.CHEST);
     }
 
     // ------------------------------------------------------------------ drawing

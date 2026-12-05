@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * One page of the Extension Addon GUI.
@@ -26,8 +27,22 @@ public interface AddonPage {
     /** Label of this page and of its tab (shown in the tab tooltip). */
     Component label();
 
-    /** 16x16 GUI texture of the tab icon. */
+    /** 16x16 GUI texture of the tab icon, used while {@link #iconStack()} is empty. */
     Identifier icon();
+
+    /**
+     * Item drawn as the tab icon instead of the {@link #icon()} texture, or {@link ItemStack#EMPTY} to keep
+     * the texture.
+     * <p>
+     * The strip draws whichever of the two the page answers, the item first, so a page whose subject is a
+     * real item or block shows the same icon the player sees in the creative inventory - a vanilla chest, a
+     * portable tank - without this mod carrying a hand painted 16x16 copy of it. A page with an icon of its
+     * own (the wireless tab, the item proxy's chest, ...) keeps the texture: it is the one thing a stack
+     * cannot express.
+     */
+    default ItemStack iconStack() {
+        return ItemStack.EMPTY;
+    }
 
     /**
      * Tooltip lines of the tab: at least the label, and by default nothing else.
