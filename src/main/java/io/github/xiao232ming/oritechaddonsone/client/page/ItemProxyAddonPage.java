@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import rearth.oritech.api.screen.Insets;
 import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.widgets.ItemSlotWidget;
+import rearth.oritech.api.screen.widgets.ItemWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
 
 import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
@@ -90,7 +91,6 @@ public final class ItemProxyAddonPage implements AddonPage {
     public static final int PANEL_HEIGHT = AddonPickerPanel.HEIGHT;
     public static final int PROMPT_Y = AddonPickerPanel.PROMPT_Y;
     public static final int ICON_SIZE = AddonPickerPanel.ICON_SIZE;
-    private static final int ICON_PADDING = AddonPickerPanel.ICON_PADDING;
     /** Frame drawn around the panel, so Oritech's light panel reads against our light grey body. */
     private static final int PANEL_FRAME = 2;
     /**
@@ -341,13 +341,15 @@ public final class ItemProxyAddonPage implements AddonPage {
         int left = placed.iconX() - placed.innerX();
         int top = placed.iconY() - placed.innerY();
 
-        // Oritech's title icon is drawn on a 28x28 PANEL surface with three pixels of padding, so the 16x16
-        // item ends up centred in it and the surface is the widget's own nine patch
-        new SurfaceWidget(left, top, ICON_SIZE, ICON_SIZE, OritechSurface.PANEL)
-                .withPadding(Insets.of(0, ICON_PADDING, ICON_PADDING, ICON_PADDING))
-                .render(graphics, 0, 0, 0f);
-
-        graphics.item(icon(context.menu()), left + ICON_PADDING, top + ICON_PADDING);
+        // Oritech's title icon: a 28x28 PANEL widget whose item is scaled to the space inside its padding
+        // (24x24), exactly like Oritech's own widget screens draw it - a bare 16x16 item would sit small and
+        // off centre in the box
+        var iconWidget = new ItemWidget(left, top, ICON_SIZE, icon(context.menu()));
+        iconWidget.withSurface(OritechSurface.PANEL);
+        iconWidget.withPadding(Insets.of(0, 2, 3, 2));
+        iconWidget.withShowOverlay(false);
+        iconWidget.withTooltipFromStack(false);
+        iconWidget.render(graphics, 0, 0, 0f);
     }
 
     // ------------------------------------------------------------------ clicks
