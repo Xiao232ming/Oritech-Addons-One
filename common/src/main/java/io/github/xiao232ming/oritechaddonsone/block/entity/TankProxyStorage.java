@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 import rearth.oritech.api.fluid.FluidApi;
 
 /**
- * The one tank a placed 流体代理插件 proxies to every face of its block.
+ * The one tank a placed 流体栏代理插件 proxies to every face of its block.
  * <p>
  * Oritech's fluid storage on this branch has no slot parameter: a handler answers a list of fluids and one
  * capacity. So this class is a small adapter that answers exactly one tank of the machine - the one the

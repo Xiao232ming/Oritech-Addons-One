@@ -424,7 +424,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      */
     private final FluidProxyFaceBindings fluidProxyFaces = new FluidProxyFaceBindings();
 
-    /** Number of 流体代理插件 stored in this block (a stack of them counts per item). */
+    /** Number of 流体栏代理插件 stored in this block (a stack of them counts per item). */
     public int fluidProxyCount() {
         return countPlugins(OritechAddonsOne.FLUID_PROXY_ADDON.get());
     }

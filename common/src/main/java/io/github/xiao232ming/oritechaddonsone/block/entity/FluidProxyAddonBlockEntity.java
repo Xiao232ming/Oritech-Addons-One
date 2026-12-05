@@ -13,7 +13,7 @@ import rearth.oritech.api.fluid.FluidApi;
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 
 /**
- * Block entity of 流体代理插件 - the fluid counterpart of Oritech's inventory proxy addon, placed as a
+ * Block entity of 流体栏代理插件 - the fluid counterpart of Oritech's inventory proxy addon, placed as a
  * block of its own.
  * <p>
  * The block hangs on a machine or on an Oritech machine extender like {@code transfer_addon} does, and it

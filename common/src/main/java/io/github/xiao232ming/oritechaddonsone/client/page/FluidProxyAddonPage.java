@@ -41,7 +41,7 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 
 /**
- * The Fluid Proxy page (流体代理): the fluid counterpart of {@link ItemProxyAddonPage}.
+ * The Fluid Proxy page (流体栏代理): the fluid counterpart of {@link ItemProxyAddonPage}.
  * <p>
  * It serves both uses the plugin has:
  * <ul>
