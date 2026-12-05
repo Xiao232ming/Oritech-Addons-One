@@ -35,6 +35,7 @@ import rearth.oritech.client.ui.OritechMachineScreen;
 import rearth.oritech.init.BlockContent;
 import rearth.oritech.util.ColorHelper;
 
+import io.github.xiao232ming.oritechaddonsone.block.entity.FluidTankInfo;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineTankLayout;
 import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
 import io.github.xiao232ming.oritechaddonsone.client.FaceTextures;
@@ -473,7 +474,24 @@ public final class FluidProxyAddonPage implements AddonPage {
         var view = FluidProxyState.view(menu.position());
         if (tank == null || view == null || tank >= view.tanks().size()) return List.of();
 
-        return List.of(DisplayDataSource.getFluidTooltip(view.tanks().get(tank).stack()));
+        return fluidTooltip(view.tanks().get(tank));
+    }
+
+    /**
+     * The tooltip of one gauge: the content line of Oritech's own fluid tooltip - its amount and fluid name,
+     * or "empty" - and nothing else.
+     * <p>
+     * That tooltip is a single translatable component whose text contains newlines and a usage hint of
+     * Oritech's own tank widget ("left-click with a fluid container to insert, right-click to extract"). The
+     * tooltip renderer does not break a line at those newlines - it wraps by width, so the newline came out
+     * as a missing glyph box in the middle of one long line - and the hint is wrong here anyway: on this
+     * page a left click picks the tank and a right click clears it. The text is therefore split at its first
+     * newline and only the content line is shown.
+     */
+    private static List<Component> fluidTooltip(FluidTankInfo tank) {
+        var text = DisplayDataSource.getFluidTooltip(tank.stack()).getString();
+        var end = text.indexOf('\n');
+        return List.of(Component.literal(end < 0 ? text : text.substring(0, end)));
     }
 
     // ------------------------------------------------------------------ helpers
