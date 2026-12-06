@@ -48,6 +48,8 @@
 每完成一个步骤后，除了提交代码，还要构建 jar 并放入用户的测试实例，供用户直接启动测试。
 
 - 构建命令：`./gradlew build`（产物位于 `build/libs/`）。
+- 本机默认 `java` 是 JDK 8，必须先指定 JDK 25，例如：
+  `JAVA_HOME=/usr/lib/jvm/msopenjdk-25-amd64 PATH=/usr/lib/jvm/msopenjdk-25-amd64/bin:$PATH ./gradlew build`。
 - 按当前分支/发行版复制到对应实例的 `mods/` 目录：
   - `26.1.2` 分支 → `/home/xiao232ming/.minecraft/versions/OriTest-26.1.2/mods/`
   - `1.21.1` 分支 NeoForge 产物 → `/home/xiao232ming/.minecraft/versions/OriTest-1.21.1-NF/mods/`
