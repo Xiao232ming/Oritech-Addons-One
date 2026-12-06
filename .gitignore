@@ -49,3 +49,5 @@ libs/*.jar
 # 贴图生成脚本输出的对比预览图
 plugin*_preview.png
 plugin*_states.png
+# 智能体规则与中途生成的临时产物/工具（不入库）
+AGENTS.md
