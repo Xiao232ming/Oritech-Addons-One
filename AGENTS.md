@@ -42,3 +42,16 @@
   - 区分仅 NeoForge 可用的 API/Mixin 与 Fabric 的等价实现；
   - 涉及加载器差异的代码要有条件处理（如平台判断、隔离的 compat 层）；
   - 改动后在 Fabric 环境下验证，不要只验证 NeoForge。
+
+## 6. 每完成一步自动构建并交付测试包
+
+每完成一个步骤后，除了提交代码，还要构建 jar 并放入用户的测试实例，供用户直接启动测试。
+
+- 构建命令：`./gradlew build`（产物位于 `build/libs/`）。
+- 按当前分支/发行版复制到对应实例的 `mods/` 目录：
+  - `26.1.2` 分支 → `/home/xiao232ming/.minecraft/versions/OriTest-26.1.2/mods/`
+  - `1.21.1` 分支 NeoForge 产物 → `/home/xiao232ming/.minecraft/versions/OriTest-1.21.1-NF/mods/`
+  - `1.21.1` 分支 Fabric 产物 → `/home/xiao232ming/.minecraft/versions/OriTest-1.21.1-FA/mods/`
+- 复制前先删除目标目录中旧的 `oritechaddonsone-*.jar`，避免同一 mod 出现多份 jar 导致加载冲突。
+- 构建失败时不要交付半成品：先修复问题，再重新构建并复制。
+- 完成后告知用户最新可测试 jar 的路径与所在实例。
