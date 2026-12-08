@@ -123,6 +123,7 @@
   "gui.oritechaddonsone.transfer.side.west": "西",
   "gui.oritechaddonsone.transfer.side.up": "上",
   "gui.oritechaddonsone.transfer.side.down": "下",
+  "gui.oritechaddonsone.face.label": "%s（%s）",
   "gui.oritechaddonsone.filter.direction.input": "输入",
   "gui.oritechaddonsone.filter.direction.output": "输出",
   "gui.oritechaddonsone.filter.whitelist": "白名单",

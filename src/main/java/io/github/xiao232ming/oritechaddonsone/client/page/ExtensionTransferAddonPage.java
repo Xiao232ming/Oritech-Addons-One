@@ -273,11 +273,14 @@ public final class ExtensionTransferAddonPage implements AddonPage {
         var face = AddonFaceNet.faceAt(net(menu), mouseX, mouseY);
         if (face == null) return List.of();
 
-        // the occupied face explains why it cannot be configured instead of naming a mode it can never have
-        if (face == occupiedFace(menu)) return List.of(Component.translatable(OCCUPIED_KEY));
+        // which face of the block this is - its direction and the block it touches - so a face can be told
+        // apart from its neighbours without counting cells in the net
+        var label = AddonFaceNet.faceLabel(menu.position(), face);
 
-        // only what that face does; which face it is, is the cell the mouse is on
-        return List.of(Component.translatable(modeKey(modeOf(menu, face))));
+        // the occupied face explains why it cannot be configured instead of naming a mode it can never have
+        if (face == occupiedFace(menu)) return List.of(label, Component.translatable(OCCUPIED_KEY));
+
+        return List.of(label, Component.translatable(modeKey(modeOf(menu, face))));
     }
 
     // ------------------------------------------------------------------ helpers

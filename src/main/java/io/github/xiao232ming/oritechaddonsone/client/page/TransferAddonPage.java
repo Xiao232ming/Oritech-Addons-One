@@ -414,14 +414,14 @@ public final class TransferAddonPage implements AddonPage {
     // ------------------------------------------------------------------ tooltips
 
     /**
-     * What the floating text next to the pointer says about the cell-face under it: its mode, and nothing else.
+     * What the floating text next to the pointer says about the cell-face under it: the face itself - the direction
+     * it points to and the block it touches, see {@link AddonFaceNet#faceLabel} - and then its mode.
      * <p>
-     * <b>The direction word is deliberately not in it.</b> The pointer is already on the face the text describes, so
-     * naming that face's side (北/东/…) answered a question nobody asked and made the text longer than the answer it
-     * carries - the reader had to skip past it to reach the mode. What the text is for is the one thing the model does
-     * not already show: whether that face is configured, and how. The direction names are still where they belong -
-     * {@link TransferFaceStyle.MODES} and the cube net page name a side when a side is the thing being chosen, and the
-     * {@code gui.oritechaddonsone.transfer.side.*} keys stay in the language files for that.
+     * The first line answers "which face is this", which a rotated model cannot: the player may have turned the
+     * machine so far that a face is no longer recognisable, and the name of the block behind it is what tells the
+     * two ends of a pipe apart. The second line is what the model does not already show: whether that face is
+     * configured, and how. The direction names are shared with the cube net pages through
+     * {@link AddonFaceNet#faceLabel}, so a side is named the same way everywhere.
      */
     @Override
     public List<Component> tooltipAt(AddonPageContext context, double mouseX, double mouseY) {
@@ -436,7 +436,10 @@ public final class TransferAddonPage implements AddonPage {
         var hoveredCell = preview.widget().hoveredOffset();
         if (hovered == null || hoveredCell == null) return List.of();
 
-        return List.of(Component.translatable(TransferFaceStyle.modeKey(mode(context, hoveredCell, hovered))));
+        var machine = machinePos(menu);
+        var cell = machine == null ? null : machine.offset(hoveredCell);
+        return List.of(AddonFaceNet.faceLabel(cell, hovered),
+                Component.translatable(TransferFaceStyle.modeKey(mode(context, hoveredCell, hovered))));
     }
 
     // ------------------------------------------------------------------ helpers

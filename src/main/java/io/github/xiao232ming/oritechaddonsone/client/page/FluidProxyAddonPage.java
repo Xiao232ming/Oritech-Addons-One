@@ -413,8 +413,19 @@ public final class FluidProxyAddonPage implements AddonPage {
         var menu = context.menu();
         var placed = AddonPickerPanel.place(context);
 
-        if (!menu.fluidProxyOnly() && !FluidProxyState.isOpen(menu.position())) return List.of();
-        if (!menu.fluidProxyOnly() && !isOverAnyGauge(placed, menu, mouseX, mouseY)) return List.of();
+        if (!menu.fluidProxyOnly()) {
+            // no tank picker is open: the mouse is over the net, so name that face - its direction and the
+            // block it touches - like the Item Proxy and Extension Transfer pages do
+            if (!FluidProxyState.isOpen(menu.position())) {
+                var cells = AddonFaceNet.cells(FaceTextures.of(menu.addonBlock(), menu.addonBlockState()));
+                var face = AddonFaceNet.faceAt(cells, mouseX, mouseY);
+                return face == null ? List.of()
+                        : List.of(AddonFaceNet.faceLabel(menu.position(), face));
+            }
+
+            // the picker is open: only its gauges carry a tooltip
+            if (!isOverAnyGauge(placed, menu, mouseX, mouseY)) return List.of();
+        }
 
         var tank = tankAt(placed, menu, mouseX, mouseY);
         var view = FluidProxyState.view(menu.position());

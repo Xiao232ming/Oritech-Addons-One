@@ -437,11 +437,12 @@ public final class ItemProxyAddonPage implements AddonPage {
         var face = AddonFaceNet.faceAt(net(menu), mouseX, mouseY);
         if (face == null) return List.of();
 
-        // Only whether that face proxies something. Which face it is, is the cell the mouse is on, and which
-        // slot it proxies is read off the dark plate of that face's configuration page.
-        return List.of(menu.isProxyFaceConfigured(face)
-                ? Component.translatable("gui.oritechaddonsone.proxy.face.configured")
-                : Component.translatable("gui.oritechaddonsone.proxy.face.unconfigured"));
+        // Which face of the block this is - its direction and the block it touches - then whether that face
+        // proxies something. Which slot it proxies is read off the dark plate of that face's configuration page.
+        return List.of(AddonFaceNet.faceLabel(menu.position(), face),
+                menu.isProxyFaceConfigured(face)
+                        ? Component.translatable("gui.oritechaddonsone.proxy.face.configured")
+                        : Component.translatable("gui.oritechaddonsone.proxy.face.unconfigured"));
     }
 
     // ------------------------------------------------------------------ helpers

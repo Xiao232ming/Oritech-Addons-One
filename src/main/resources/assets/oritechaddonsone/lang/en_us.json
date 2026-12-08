@@ -123,6 +123,7 @@
   "gui.oritechaddonsone.transfer.side.west": "West",
   "gui.oritechaddonsone.transfer.side.up": "Up",
   "gui.oritechaddonsone.transfer.side.down": "Down",
+  "gui.oritechaddonsone.face.label": "%s (%s)",
   "gui.oritechaddonsone.filter.direction.input": "Input",
   "gui.oritechaddonsone.filter.direction.output": "Output",
   "gui.oritechaddonsone.filter.whitelist": "Whitelist",
