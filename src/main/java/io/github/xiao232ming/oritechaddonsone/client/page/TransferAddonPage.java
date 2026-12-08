@@ -20,6 +20,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.screen.OritechSurface;
+import rearth.oritech.api.screen.widgets.ButtonWidget;
+import rearth.oritech.client.ui.OritechWidgetScreen;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.CellFaceModes;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferAddonBlockEntity;
@@ -85,6 +87,8 @@ public final class TransferAddonPage implements AddonPage {
     /** Instruction line below the title, telling the player what a click does. */
     private static final String HINT_KEY = "gui.oritechaddonsone.transfer.hint";
     private static final String NO_MACHINE_KEY = "gui.oritechaddonsone.transfer.no_machine";
+    /** Label of the button that adds the blocks around the machine to the model. */
+    private static final String SURROUNDINGS_KEY = "gui.oritechaddonsone.transfer.preview_surroundings";
 
     /** Icon of the tab: the orange arrow ({@code oritechaddonsone:textures/gui/transfer_tab.png}, 16x16). */
     private static final Identifier ICON =
@@ -99,22 +103,24 @@ public final class TransferAddonPage implements AddonPage {
     /**
      * Top edge of that panel, in panel space: the page's first row, because the panel's own title label is drawn by
      * the screen in the band above it (Y 6, see {@code ExtensionAddonScreen#renderLabels}).
-     * <p>
-     * It is the same value the hint used to sit at: the hint moved <b>below</b> the model (see {@link #HINT_Y}), so the
-     * model took the row the hint had rather than the page growing a row.
      */
     private static final int PREVIEW_Y = 18;
 
+    /** Height of the toggle button that adds the blocks around the machine to the model. */
+    private static final int SURROUNDINGS_BUTTON_HEIGHT = 14;
+
+    /** Top edge of that button, in panel space: the first row under the model's panel. */
+    private static final int SURROUNDINGS_BUTTON_Y = PREVIEW_Y + PREVIEW_HEIGHT + 4;
+
     /**
-     * The instruction line's baseline, in panel space: <b>under</b> the model's panel, which is where a caption
-     * belongs - it explains the panel above it, and the panel is no longer pushed down by a line of text the player
-     * only reads once.
+     * The instruction line's baseline, in panel space: <b>under</b> the model's panel and under the button that
+     * toggles the surrounding blocks, which is where a caption belongs - it explains the panel above it.
      * <p>
-     * Six pixels below the panel's bottom edge, so the text is separated from the panel's dark bevel by a visible gap
-     * and not merely by its own line height. It is also the last row the page owns: {@link #drawnHeight} reserves
-     * {@link #HINT_TEXT_HEIGHT} more for it.
+     * Four pixels below the button's bottom edge, so the text is separated from the control above it by a visible
+     * gap and not merely by its own line height. It is also the last row the page owns: {@link #drawnHeight}
+     * reserves {@link #HINT_TEXT_HEIGHT} more for it.
      */
-    private static final int HINT_Y = PREVIEW_Y + PREVIEW_HEIGHT + 6;
+    private static final int HINT_Y = SURROUNDINGS_BUTTON_Y + SURROUNDINGS_BUTTON_HEIGHT + 4;
 
     /** Height of one line of the mod's font, i.e. what the instruction line occupies below the panel. */
     private static final int HINT_TEXT_HEIGHT = 9;
@@ -198,8 +204,11 @@ public final class TransferAddonPage implements AddonPage {
         widget.withRotation(preview.pitch(), preview.yaw());
         widget.setZoom(preview.zoom());
         widget.setFaceOverlays(configuredModes(context));
+        widget.setPreviewSurroundings(preview.surroundings());
         widget.tick();
         widget.render(graphics, screenX(context, mouseX), screenY(context, mouseY), partialTick);
+
+        drawSurroundingsButton(context, graphics, preview, partialTick, mouseX, mouseY);
 
         var openFace = TransferPickerState.openFace();
         if (openFace != null) {
@@ -279,6 +288,41 @@ public final class TransferAddonPage implements AddonPage {
     }
 
     /**
+     * The button that adds the blocks around the machine to the model, drawn under its panel.
+     * <p>
+     * It is a toggle: the light surface means the surrounding blocks are shown, the dark one that the model is the
+     * machine alone. The widget is rendered at panel coordinates under a pose translated to the page's origin, the
+     * way the other pages of this GUI draw Oritech's widgets, so its own hover state is fed the panel relative mouse.
+     */
+    private void drawSurroundingsButton(AddonPageContext context, GuiGraphicsExtractor graphics,
+            TransferAddonState.Preview preview, float partialTick, double mouseX, double mouseY) {
+        var label = Component.translatable(SURROUNDINGS_KEY);
+        int width = Minecraft.getInstance().font.width(label) + 12;
+        int x = (context.panelWidth() - width) / 2;
+
+        var button = preview.surroundings()
+                ? ButtonWidget.panel(x, SURROUNDINGS_BUTTON_Y, width, SURROUNDINGS_BUTTON_HEIGHT, label, widget -> {
+                })
+                : ButtonWidget.darkPanel(x, SURROUNDINGS_BUTTON_Y, width, SURROUNDINGS_BUTTON_HEIGHT, label,
+                        widget -> {
+                        }).withTextColor(OritechWidgetScreen.SEPARATOR_COLOR);
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(context.screenX(0), context.screenY(0));
+        button.render(graphics, (int) mouseX, (int) mouseY, partialTick);
+        graphics.pose().popMatrix();
+    }
+
+    /** True while the pointer is over the surrounding blocks button, in panel relative coordinates. */
+    private static boolean isOverSurroundingsButton(AddonPageContext context, double mouseX, double mouseY) {
+        var label = Component.translatable(SURROUNDINGS_KEY);
+        int width = Minecraft.getInstance().font.width(label) + 12;
+        int x = (context.panelWidth() - width) / 2;
+        return mouseX >= x && mouseX < x + width
+                && mouseY >= SURROUNDINGS_BUTTON_Y && mouseY < SURROUNDINGS_BUTTON_Y + SURROUNDINGS_BUTTON_HEIGHT;
+    }
+
+    /**
      * What the model's panel shows while there is no model to draw: the machine a plugin is meant to serve is not
      * visible to this client.
      * <p>
@@ -326,6 +370,12 @@ public final class TransferAddonPage implements AddonPage {
 
         var preview = currentPreview(context);
         if (preview == null) return false;
+
+        // the button under the model toggles the surrounding blocks; it is not part of the model and never picks
+        if (isOverSurroundingsButton(context, mouseX, mouseY)) {
+            preview.toggleSurroundings();
+            return true;
+        }
 
         // a click on the model picks a cell-face; the widget remembers the pick, the page remembers the selection
         var picked = preview.widget().pickFace(screenX(context, mouseX), screenY(context, mouseY));
@@ -414,14 +464,12 @@ public final class TransferAddonPage implements AddonPage {
     // ------------------------------------------------------------------ tooltips
 
     /**
-     * What the floating text next to the pointer says about the cell-face under it: the face itself - the direction
-     * it points to and the block it touches, see {@link AddonFaceNet#faceLabel} - and then its mode.
+     * What the floating text next to the pointer says about the cell-face under it: its mode, and nothing else.
      * <p>
-     * The first line answers "which face is this", which a rotated model cannot: the player may have turned the
-     * machine so far that a face is no longer recognisable, and the name of the block behind it is what tells the
-     * two ends of a pipe apart. The second line is what the model does not already show: whether that face is
-     * configured, and how. The direction names are shared with the cube net pages through
-     * {@link AddonFaceNet#faceLabel}, so a side is named the same way everywhere.
+     * The pointer is already on the face the text describes, so naming that face's side answered a question nobody
+     * asked and made the text longer than the answer it carries - the reader had to skip past it to reach the mode.
+     * What the text is for is the one thing the model does not already show: whether that face is configured, and
+     * how.
      */
     @Override
     public List<Component> tooltipAt(AddonPageContext context, double mouseX, double mouseY) {
@@ -436,10 +484,7 @@ public final class TransferAddonPage implements AddonPage {
         var hoveredCell = preview.widget().hoveredOffset();
         if (hovered == null || hoveredCell == null) return List.of();
 
-        var machine = machinePos(menu);
-        var cell = machine == null ? null : machine.offset(hoveredCell);
-        return List.of(AddonFaceNet.faceLabel(cell, hovered),
-                Component.translatable(TransferFaceStyle.modeKey(mode(context, hoveredCell, hovered))));
+        return List.of(Component.translatable(TransferFaceStyle.modeKey(mode(context, hoveredCell, hovered))));
     }
 
     // ------------------------------------------------------------------ helpers

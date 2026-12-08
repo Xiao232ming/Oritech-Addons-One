@@ -1,6 +1,7 @@
 package io.github.xiao232ming.oritechaddonsone.client.page;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -123,6 +124,9 @@ public final class FacePreviewWidget extends BlockPreviewWidget {
     @Nullable
     private Map<CellFace, TransferMode> faceModes;
 
+    /** Whether the model also draws the blocks around the machine; the page's view option, set every frame. */
+    private boolean previewSurroundings;
+
     /** One cell of the machine and one of its faces: the key a setting is stored and drawn under. */
     public record CellFace(Vec3i cell, Direction face) {
     }
@@ -148,6 +152,17 @@ public final class FacePreviewWidget extends BlockPreviewWidget {
      */
     public void setFaceOverlays(Map<CellFace, TransferMode> modes) {
         this.faceModes = Map.copyOf(modes);
+    }
+
+    /**
+     * Sets whether the next frames also draw the blocks the machine's faces touch. The page calls this once per
+     * frame, before it renders this widget, from its own view option - so turning the option on is visible in the
+     * frame the click was handled in.
+     *
+     * @param previewSurroundings {@code true} to draw the touched blocks around the machine at reduced opacity
+     */
+    public void setPreviewSurroundings(boolean previewSurroundings) {
+        this.previewSurroundings = previewSurroundings;
     }
 
     /**
@@ -276,8 +291,8 @@ public final class FacePreviewWidget extends BlockPreviewWidget {
         int height = contentHeight();
 
         graphics.submitPictureInPictureRenderState(MachinePreviewRenderState.of(
-                entries(), overlays(), hoveredFace, hoveredOffset, pitch, yaw, center.x, center.y, center.z, delta,
-                cx, cy, cx + width, cy + height, renderedScale, graphics.pose(), graphics.peekScissorStack()));
+                entries(), ghosts(), overlays(), hoveredFace, hoveredOffset, pitch, yaw, center.x, center.y, center.z,
+                delta, cx, cy, cx + width, cy + height, renderedScale, graphics.pose(), graphics.peekScissorStack()));
     }
 
     /** The model's entries in the render state's own shape: one per drawn part, i.e. never a core. */
@@ -285,6 +300,45 @@ public final class FacePreviewWidget extends BlockPreviewWidget {
         return visibleBlocks().stream()
                 .map(block -> new MachinePreviewRenderState.Entry(block.state(), block.entity(), block.offset()))
                 .toList();
+    }
+
+    /**
+     * The blocks around the machine that the option button shows in the model, or an empty list while it is off.
+     * <p>
+     * One entry per block touching an outer cell-face of the machine (see {@link #surfaceCells()}), with the block
+     * state the client level reports there. A block can touch two outer faces of a concave machine, so a cell is
+     * listed once. The blocks stay out of {@link #blocks()} on purpose: they are neither drawn as parts of the
+     * machine nor pickable - {@link #faceAt(double, double)} only tests the machine - they are a visual answer to
+     * "what will this face connect to".
+     */
+    private List<MachinePreviewRenderState.Ghost> ghosts() {
+        if (!previewSurroundings) return List.of();
+
+        var level = entity == null ? null : entity.getLevel();
+        var machinePos = entity == null ? null : entity.getBlockPos();
+        if (level == null || machinePos == null) return List.of();
+
+        var parts = partOffsets();
+        var ghosts = new ArrayList<MachinePreviewRenderState.Ghost>();
+        var seen = new HashSet<Vec3i>();
+
+        for (var part : parts) {
+            for (var face : Direction.values()) {
+                if (!isSurface(parts, part, face)) continue;
+
+                var neighbour = part.offset(face.getUnitVec3i());
+                if (!seen.add(neighbour)) continue;
+
+                var worldPos = machinePos.offset(neighbour);
+                if (!level.isLoaded(worldPos)) continue;
+
+                var neighbourState = level.getBlockState(worldPos);
+                if (neighbourState.isAir()) continue;
+
+                ghosts.add(new MachinePreviewRenderState.Ghost(neighbourState, neighbour));
+            }
+        }
+        return List.copyOf(ghosts);
     }
 
     /**

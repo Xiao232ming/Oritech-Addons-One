@@ -27,6 +27,8 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
  * @param entries    the blocks this state draws, one per drawn part of the machine, in the same offset space the
  *                   picking uses (see {@link FacePreviewWidget#partOffsets()}) - the model has to be drawn at the
  *                   offsets it is picked at, or a click and the face under it would point at different cells
+ * @param ghosts     the blocks around the machine this state draws translucently (see {@link Ghost}), or an empty
+ *                   list while the page's "preview surroundings" option is off
  * @param overlays   the markings of the machine's faces: for every configured face, the part that carries it and what
  *                   it is (see {@link Overlay}), drawn in the model's own pose over the blocks
  * @param face       the face of the machine the mouse is over, i.e. the face to highlight, or {@code null} while the
@@ -53,6 +55,7 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
  */
 public record MachinePreviewRenderState(
         List<Entry> entries,
+        List<Ghost> ghosts,
         List<Overlay> overlays,
         @Nullable Direction face,
         @Nullable Vec3i offset,
@@ -76,20 +79,30 @@ public record MachinePreviewRenderState(
      * Builds the state of one frame, working the bounds out the way Oritech's own preview state does, so the GUI
      * renderer culls the panel exactly as it culls Oritech's.
      */
-    public static MachinePreviewRenderState of(List<Entry> entries, List<Overlay> overlays, @Nullable Direction face,
-            @Nullable Vec3i offset, float rotationX, float rotationY, float centerX, float centerY, float centerZ,
-            float partialTick, int x0, int y0, int x1, int y1, float scale, Matrix3x2f pose,
-            @Nullable ScreenRectangle scissorArea) {
+    public static MachinePreviewRenderState of(List<Entry> entries, List<Ghost> ghosts, List<Overlay> overlays,
+            @Nullable Direction face, @Nullable Vec3i offset, float rotationX, float rotationY, float centerX,
+            float centerY, float centerZ, float partialTick, int x0, int y0, int x1, int y1, float scale,
+            Matrix3x2f pose, @Nullable ScreenRectangle scissorArea) {
         ScreenRectangle panel = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
         ScreenRectangle bounds = scissorArea != null ? scissorArea.intersection(panel) : panel;
 
-        return new MachinePreviewRenderState(List.copyOf(entries), List.copyOf(overlays), face, offset, rotationX,
-                rotationY, centerX, centerY, centerZ, partialTick, x0, y0, x1, y1, scale, new Matrix3x2f(pose),
-                scissorArea, bounds);
+        return new MachinePreviewRenderState(List.copyOf(entries), List.copyOf(ghosts), List.copyOf(overlays), face,
+                offset, rotationX, rotationY, centerX, centerY, centerZ, partialTick, x0, y0, x1, y1, scale,
+                new Matrix3x2f(pose), scissorArea, bounds);
     }
 
     /** One block of the model: its state, its block entity and where it sits in model space. */
     public record Entry(BlockState state, @Nullable BlockEntity entity, Vec3i offset) {
+    }
+
+    /**
+     * One block <b>around</b> the machine: the block a face of the machine touches, and where it sits in model space.
+     * <p>
+     * Unlike an {@link Entry} it is not a part of the machine: the renderer draws it translucently and the picking
+     * never tests it, so it is an answer to "what will this face connect to" rather than a block the player can
+     * configure.
+     */
+    public record Ghost(BlockState state, Vec3i offset) {
     }
 
     /**

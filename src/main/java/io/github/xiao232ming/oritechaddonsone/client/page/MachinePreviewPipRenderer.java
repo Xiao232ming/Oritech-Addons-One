@@ -1,15 +1,23 @@
 package io.github.xiao232ming.oritechaddonsone.client.page;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
@@ -18,6 +26,9 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.world.level.block.state.BlockState;
+
+import org.joml.Matrix4fc;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -53,6 +64,20 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
 
     /** Light the preview is drawn with: the packed value Oritech's own preview uses, i.e. full light. */
     private static final int LIGHT = 15728880;
+
+    /**
+     * The colour the blocks around the machine are drawn with: white at an alpha of about 30%, so they read as a
+     * hint of what each face touches without hiding the machine behind them. The alpha is the whole point of the
+     * feature - a block drawn opaque would be indistinguishable from one that is part of the machine, and the player
+     * could not tell that the model is only showing what is around it.
+     */
+    private static final int GHOST_COLOR = 0x4DFFFFFF;
+
+    /**
+     * One resolved model per surrounding block state, so a frame does not resolve the same model again for every
+     * cell that touches the same kind of block.
+     */
+    private final Map<BlockState, GhostBlockModel> ghostModels = new HashMap<>();
 
     /**
      * Translucent white of the hover marking: the whole face under the mouse, at an alpha low enough to lighten what
@@ -159,6 +184,20 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
                 }
             }
 
+            poseStack.popPose();
+        }
+
+        // the blocks around the machine, after it and before the markings: they are a view option of the page, they
+        // are drawn translucent (see #GHOST_COLOR), and the picking never tests them - the page does not put them in
+        // its entry list, so a click always answers a face of the machine itself.
+        for (var ghost : renderState.ghosts()) {
+            var ghostModel = ghostModels.computeIfAbsent(ghost.state(), state -> new GhostBlockModel());
+            minecraft.getBlockModelResolver().update(ghostModel, ghost.state(), DISPLAY_CONTEXT);
+
+            poseStack.pushPose();
+            Vec3i offset = ghost.offset();
+            poseStack.translate(offset.getX() - 0.5F, offset.getY() - 0.5F, offset.getZ() - 0.5F);
+            ghostModel.submit(poseStack, submitNodes, LIGHT, OverlayTexture.NO_OVERLAY, 0);
             poseStack.popPose();
         }
 
@@ -297,6 +336,49 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
     /** One axis of {@link #FACE_AXES} for a face. */
     private static float[] basis(Direction face, int axis) {
         return FACE_AXES[face.ordinal()][axis];
+    }
+
+    /**
+     * The model of one block around the machine, submitted with a constant see-through colour.
+     * <p>
+     * A {@link BlockModelRenderState} draws a block with its own render type and its own opaque vertex colours, so
+     * there is nowhere to ask it for an alpha. This subclass keeps the parts the resolver collects and submits them
+     * itself through the translucent block sheet with {@link #GHOST_COLOR} in every vertex - the same geometry the
+     * block would have in the world, only at 30% opacity.
+     * <p>
+     * The parts are captured in {@link #setupModel}: the resolver calls it when it updates this state, and its return
+     * value is the list it then fills with the block's quads.
+     */
+    private static final class GhostBlockModel extends BlockModelRenderState {
+
+        private List<BlockStateModelPart> parts = List.of();
+
+        @Override
+        public List<BlockStateModelPart> setupModel(Matrix4fc transformation, boolean translucent) {
+            // forced translucent: the geometry is drawn through the translucent sheet whatever the block itself is
+            this.parts = super.setupModel(transformation, true);
+            return this.parts;
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, int outline) {
+            if (parts.isEmpty()) return;
+
+            var quad = new QuadInstance();
+            quad.setColor(GHOST_COLOR);
+            quad.setLightCoords(light);
+            quad.setOverlayCoords(overlay);
+
+            collector.submitCustomGeometry(poseStack, Sheets.translucentBlockSheet(), (pose, consumer) -> {
+                for (var part : parts) {
+                    for (var direction : Direction.values()) {
+                        for (var baked : part.getQuads(direction)) {
+                            consumer.putBakedQuad(pose, baked, quad);
+                        }
+                    }
+                }
+            });
+        }
     }
 
     @Override
