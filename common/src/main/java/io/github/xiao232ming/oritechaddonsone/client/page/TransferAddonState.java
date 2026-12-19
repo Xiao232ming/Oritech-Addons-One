@@ -154,6 +154,8 @@ public final class TransferAddonState {
         private float zoom = 1.0F;
         @Nullable
         private Direction selected;
+        /** Whether the model also shows the blocks around the machine (see {@link #toggleSurroundings()}). */
+        private boolean surroundings;
 
         private Preview(BlockPos machinePos, FacePreviewWidget widget) {
             this.machinePos = machinePos;
@@ -185,6 +187,20 @@ public final class TransferAddonState {
         /** The user's zoom, a factor on the model's fit-to-panel scale (see {@link #zoomBy}). */
         public float zoom() {
             return zoom;
+        }
+
+        /**
+         * Whether the model also draws the blocks the machine's faces touch, or {@code false} while it draws the
+         * machine alone. It is a view option of one open GUI, not a setting of the machine, so it lives here with
+         * the rotation and the zoom rather than on the block entity.
+         */
+        public boolean surroundings() {
+            return surroundings;
+        }
+
+        /** Turns the surrounding blocks of the model on or off. */
+        public void toggleSurroundings() {
+            surroundings = !surroundings;
         }
 
         /**

@@ -125,6 +125,7 @@
   "gui.oritechaddonsone.transfer.side.west": "West",
   "gui.oritechaddonsone.transfer.side.up": "Up",
   "gui.oritechaddonsone.face.label": "%s (%s)",
+  "gui.oritechaddonsone.transfer.preview_surroundings": "Preview surroundings",
   "gui.oritechaddonsone.transfer.side.down": "Down",
   "gui.oritechaddonsone.transfer.filter": "Filter",
   "gui.oritechaddonsone.filter.direction.input": "Input",

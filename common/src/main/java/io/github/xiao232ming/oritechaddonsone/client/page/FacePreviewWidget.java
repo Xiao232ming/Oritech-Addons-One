@@ -1,6 +1,7 @@
 package io.github.xiao232ming.oritechaddonsone.client.page;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
@@ -12,11 +13,14 @@ import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -165,6 +169,13 @@ public final class FacePreviewWidget extends UIComponent {
     private static final int HIGHLIGHT_COLOR = 0x38FFFFFF;
 
     /**
+     * Alpha the blocks around the machine are drawn with: 30% opaque, so they read as a hint of what each face
+     * touches without hiding the machine behind them. A block drawn opaque would be indistinguishable from one that
+     * is part of the machine, and the player could not tell that the model is only showing what is around it.
+     */
+    private static final float GHOST_ALPHA = 0.3F;
+
+    /**
      * Distance the hover fill floats off the face, so it never trades depth with the block face behind it. It is
      * above {@link #MARKING_LIFT}, i.e. above a mode wash, so the hover is the topmost of the two markings.
      */
@@ -259,6 +270,9 @@ public final class FacePreviewWidget extends UIComponent {
     @Nullable
     private Map<CellFace, TransferMode> faceModes;
 
+    /** Whether the model also draws the blocks around the machine; the page's view option, set every frame. */
+    private boolean previewSurroundings;
+
     /** One cell of the machine and one of its faces: the key a setting is stored and drawn under. */
     public record CellFace(Vec3i cell, Direction face) {
     }
@@ -289,6 +303,17 @@ public final class FacePreviewWidget extends UIComponent {
      */
     public void setFaceOverlays(Map<CellFace, TransferMode> modes) {
         this.faceModes = Map.copyOf(modes);
+    }
+
+    /**
+     * Sets whether the next frames also draw the blocks the machine's faces touch. The page calls this once per
+     * frame, before it renders this widget, from its own view option - so turning the option on is visible in the
+     * frame the click was handled in.
+     *
+     * @param previewSurroundings {@code true} to draw the touched blocks around the machine at reduced opacity
+     */
+    public void setPreviewSurroundings(boolean previewSurroundings) {
+        this.previewSurroundings = previewSurroundings;
     }
 
     /**
@@ -327,6 +352,49 @@ public final class FacePreviewWidget extends UIComponent {
     private boolean isSurface(List<Vec3i> parts, Vec3i part, Direction face) {
         var neighbour = part.offset(face.getNormal());
         return !parts.contains(neighbour);
+    }
+
+    /**
+     * The blocks around the machine that the option button shows in the model, or an empty list while it is off.
+     * <p>
+     * One entry per block touching an outer cell-face of the machine (see {@link #surfaceCells()}), with the block
+     * state the client level reports there. A block can touch two outer faces of a concave machine, so a cell is
+     * listed once. The blocks stay out of the drawing and picking lists on purpose: they are neither parts of the
+     * machine nor pickable - {@link #pickFace(double, double)} only tests the machine - they are a visual answer to
+     * "what will this face connect to".
+     */
+    private List<GhostBlock> ghosts() {
+        if (!previewSurroundings) return List.of();
+
+        var level = entity == null ? null : entity.getLevel();
+        var machinePos = entity == null ? null : entity.getBlockPos();
+        if (level == null || machinePos == null) return List.of();
+
+        var parts = partOffsets();
+        var ghosts = new ArrayList<GhostBlock>();
+        var seen = new HashSet<Vec3i>();
+
+        for (var part : parts) {
+            for (var face : Direction.values()) {
+                if (!isSurface(parts, part, face)) continue;
+
+                var neighbour = part.offset(face.getNormal());
+                if (!seen.add(neighbour)) continue;
+
+                var worldPos = machinePos.offset(neighbour);
+                if (!level.isLoaded(worldPos)) continue;
+
+                var neighbourState = level.getBlockState(worldPos);
+                if (neighbourState.isAir()) continue;
+
+                ghosts.add(new GhostBlock(neighbourState, neighbour));
+            }
+        }
+        return List.copyOf(ghosts);
+    }
+
+    /** One block around the machine: its state and where it sits in the model's cell space. */
+    private record GhostBlock(BlockState state, Vec3i offset) {
     }
 
     /**
@@ -456,6 +524,8 @@ public final class FacePreviewWidget extends UIComponent {
                 graphics.pose().popPose();
             }
 
+            drawGhosts(graphics.pose(), bufferSource);
+
             drawOverlays(graphics.pose());
             drawHighlight(graphics.pose());
 
@@ -464,6 +534,45 @@ public final class FacePreviewWidget extends UIComponent {
             Lighting.setupFor3DItems();
         });
         graphics.pose().popPose();
+    }
+
+    /**
+     * Draws the blocks around the machine, in the pose that is still active from the machine above.
+     * <p>
+     * Each one is submitted as its baked model's quads through the translucent block sheet with {@link #GHOST_ALPHA}
+     * in every vertex: {@code renderSingleBlock} would use the block's own render type and opaque vertex colours, so
+     * there is nowhere to ask it for an alpha. The blocks are drawn after the machine and before the markings, and
+     * the picking never tests them (see {@link #ghosts()}).
+     */
+    private void drawGhosts(PoseStack poseStack, MultiBufferSource bufferSource) {
+        var ghosts = ghosts();
+        if (ghosts.isEmpty()) return;
+
+        var client = Minecraft.getInstance();
+        var consumer = bufferSource.getBuffer(Sheets.translucentCullBlockSheet());
+
+        for (var ghost : ghosts) {
+            poseStack.pushPose();
+            var offset = ghost.offset();
+            poseStack.translate(offset.getX() - 0.5F, offset.getY() - 0.5F, offset.getZ() - 0.5F);
+
+            var model = client.getBlockRenderer().getBlockModel(ghost.state());
+            var random = RandomSource.create(42L);
+            var pose = poseStack.last();
+
+            for (var face : Direction.values()) {
+                for (var quad : model.getQuads(ghost.state(), face, random)) {
+                    consumer.putBulkData(pose, quad, 1.0F, 1.0F, 1.0F, GHOST_ALPHA, 0xF000F0,
+                            OverlayTexture.NO_OVERLAY);
+                }
+            }
+            for (var quad : model.getQuads(ghost.state(), null, random)) {
+                consumer.putBulkData(pose, quad, 1.0F, 1.0F, 1.0F, GHOST_ALPHA, 0xF000F0,
+                        OverlayTexture.NO_OVERLAY);
+            }
+
+            poseStack.popPose();
+        }
     }
 
     /**
