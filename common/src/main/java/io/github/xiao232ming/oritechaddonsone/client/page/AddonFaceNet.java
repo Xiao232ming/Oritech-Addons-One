@@ -3,8 +3,11 @@ package io.github.xiao232ming.oritechaddonsone.client.page;
 import java.util.EnumMap;
 import java.util.Map;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -125,6 +128,30 @@ public final class AddonFaceNet {
             if (mouseX >= x && mouseX < x + FACE && mouseY >= y && mouseY < y + FACE) return face;
         }
         return null;
+    }
+
+    /**
+     * The tooltip line of one face of the block at {@code pos}: the direction it points to and the name of the
+     * block it touches, formatted as {@code 方向（方块名称）}.
+     * <p>
+     * The direction names are the ones the transfer pages already use
+     * ({@code gui.oritechaddonsone.transfer.side.*}), so the net, the 3D model and the mode picker name a side the
+     * same way. The block is read from the client level: it is the neighbour on that side - the block a pipe, hopper
+     * or machine would connect to - and air is named like any other block, so every face answers something. While
+     * the level or the neighbour cannot be read, the direction alone is shown.
+     */
+    public static Component faceLabel(@Nullable BlockPos pos, Direction face) {
+        var direction = Component.translatable("gui.oritechaddonsone.transfer.side." + face.getName());
+        if (pos == null) return direction;
+
+        var level = Minecraft.getInstance().level;
+        if (level == null) return direction;
+
+        var neighbour = pos.relative(face);
+        if (!level.isLoaded(neighbour)) return direction;
+
+        var block = level.getBlockState(neighbour).getBlock().getName();
+        return Component.translatable("gui.oritechaddonsone.face.label", direction, block);
     }
 
     /** Draws one face of the net: its texture, the page's {@link Wash} over it, and a 1px outline. */
