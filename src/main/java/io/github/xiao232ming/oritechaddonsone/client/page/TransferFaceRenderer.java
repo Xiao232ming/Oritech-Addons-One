@@ -12,6 +12,7 @@ import rearth.oritech.api.screen.Insets;
 import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.widgets.ItemWidget;
 import rearth.oritech.api.screen.widgets.SurfaceWidget;
+import rearth.oritech.api.screen.widgets.ToggleWidget;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferMode;
 import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
@@ -40,8 +41,7 @@ public final class TransferFaceRenderer {
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_GAP = 14;
     private static final int BUTTON_Y = 30;
-    private static final int AUTOMATION_BOX = 10;
-    private static final int AUTOMATION_GAP = 4;
+    private static final int AUTOMATION_HEIGHT = 16;
     private static final int AUTOMATION_Y = 60;
     /** The 过滤 row: one button under the automation row and above the prompt line. */
     private static final int FILTER_WIDTH = 60;
@@ -53,9 +53,6 @@ public final class TransferFaceRenderer {
     private static final String OCCUPIED_KEY = "gui.oritechaddonsone.transfer.occupied";
     private static final String AUTOMATION_KEY = "gui.oritechaddonsone.transfer.automation";
     private static final String FILTER_KEY = "gui.oritechaddonsone.transfer.filter";
-
-    /** Colour of the green tick, as on the cube net page's checkbox. */
-    private static final int GOOD = 0xFF2ECC71;
 
     private static final List<TransferMode> MODES = TransferFaceStyle.MODES;
 
@@ -105,15 +102,12 @@ public final class TransferFaceRenderer {
         return mouseX >= x && mouseX < x + BUTTON_WIDTH && mouseY >= y && mouseY < y + BUTTON_HEIGHT;
     }
 
-    /** True while the given panel relative mouse position is on the automation row, label included. */
+    /** True while the given panel relative mouse position is on Oritech's automation switch or its label. */
     public static boolean isOverAutomation(AddonPickerPanel.Placed placed, double mouseX, double mouseY) {
-        var font = Minecraft.getInstance().font;
-        var label = Component.translatable(AUTOMATION_KEY).getString();
-        var row = AUTOMATION_BOX + AUTOMATION_GAP + font.width(label);
-
-        double x = placed.innerX() + automationBoxX(font, label);
-        double y = placed.innerY() + AUTOMATION_Y;
-        return mouseX >= x && mouseX < x + row && mouseY >= y && mouseY < y + AUTOMATION_BOX;
+        var widget = automationWidget(false, false);
+        return mouseX >= placed.innerX() + widget.getX() && mouseX < placed.innerX() + widget.getX() + widget.getWidth()
+                && mouseY >= placed.innerY() + AUTOMATION_Y
+                && mouseY < placed.innerY() + AUTOMATION_Y + AUTOMATION_HEIGHT;
     }
 
     /** True while the given panel relative mouse position is on the 过滤 button. */
@@ -148,7 +142,7 @@ public final class TransferFaceRenderer {
     }
 
     /**
-     * The automation row: Oritech's dark checkbox and its label, centred under the plates. With automation on the
+     * The automation row: Oritech's item-filter toggle and its label, centred under the plates. With automation on the
      * face moves items by itself - towards the container on that side for "output", from it for "input", both for
      * "input + output" (see {@code TransferAddonBlockEntity#serverTickTransfer()}).
      * <p>
@@ -159,20 +153,8 @@ public final class TransferFaceRenderer {
             boolean automation, AddonPickerPanel.Placed placed, boolean open, double mouseX, double mouseY) {
         var enabled = open && mode != TransferMode.NONE;
         var on = enabled && automation;
-        var label = Component.translatable(AUTOMATION_KEY).getString();
-
-        int boxX = automationBoxX(font, label);
-        int y = AUTOMATION_Y;
-
-        var surface = enabled && isOverAutomation(placed, mouseX, mouseY) ? OritechSurface.PANEL_DARK_HOVER
-                : OritechSurface.PANEL_DARK;
-        surface.render(graphics, boxX, y, AUTOMATION_BOX, AUTOMATION_BOX);
-        if (on) {
-            graphics.fill(boxX + 2, y + 2, boxX + AUTOMATION_BOX - 2, y + AUTOMATION_BOX - 2, GOOD);
-        }
-
-        graphics.text(font, label, boxX + AUTOMATION_BOX + AUTOMATION_GAP, y + 1,
-                enabled ? AddonPanelStyle.PANEL_TEXT : AddonPanelStyle.PANEL_TEXT_DIM, false);
+        var widget = automationWidget(on, enabled);
+        widget.render(graphics, (int) (mouseX - placed.innerX()), (int) (mouseY - placed.innerY()), 0f);
     }
 
     /**
@@ -260,9 +242,12 @@ public final class TransferFaceRenderer {
         return (AddonPickerPanel.WIDTH - total) / 2 + index * (BUTTON_WIDTH + BUTTON_GAP);
     }
 
-    /** Left edge of the automation checkbox, centring the box and its label in the configuration page. */
-    private static int automationBoxX(Font font, String label) {
-        int row = AUTOMATION_BOX + AUTOMATION_GAP + font.width(label);
-        return (AddonPickerPanel.WIDTH - row) / 2;
+    /** Builds the exact Oritech item-filter switch at the centred position used by this modal. */
+    private static ToggleWidget automationWidget(boolean value, boolean active) {
+        var widget = ToggleWidget.of(0, AUTOMATION_Y, Component.translatable(AUTOMATION_KEY), value,
+                (button, state) -> { }).withTextColor(AddonPanelStyle.PANEL_TEXT);
+        widget.setPosition((AddonPickerPanel.WIDTH - widget.getWidth()) / 2, AUTOMATION_Y);
+        widget.setActive(active);
+        return widget;
     }
 }

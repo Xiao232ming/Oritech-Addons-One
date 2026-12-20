@@ -20,8 +20,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import rearth.oritech.api.screen.OritechSurface;
-import rearth.oritech.api.screen.widgets.ButtonWidget;
-import rearth.oritech.client.ui.OritechWidgetScreen;
+import rearth.oritech.api.screen.widgets.ToggleWidget;
 
 import io.github.xiao232ming.oritechaddonsone.block.entity.CellFaceModes;
 import io.github.xiao232ming.oritechaddonsone.block.entity.TransferAddonBlockEntity;
@@ -106,8 +105,8 @@ public final class TransferAddonPage implements AddonPage {
      */
     private static final int PREVIEW_Y = 18;
 
-    /** Height of the toggle button that adds the blocks around the machine to the model. */
-    private static final int SURROUNDINGS_BUTTON_HEIGHT = 14;
+    /** Height of Oritech's toggle switch that adds the blocks around the machine to the model. */
+    private static final int SURROUNDINGS_BUTTON_HEIGHT = 16;
 
     /** Top edge of that button, in panel space: the first row under the model's panel. */
     private static final int SURROUNDINGS_BUTTON_Y = PREVIEW_Y + PREVIEW_HEIGHT + 4;
@@ -288,24 +287,20 @@ public final class TransferAddonPage implements AddonPage {
     }
 
     /**
-     * The button that adds the blocks around the machine to the model, drawn under its panel.
+     * The Oritech toggle switch that adds the blocks around the machine to the model, drawn under its panel.
      * <p>
-     * It is a toggle: the light surface means the surrounding blocks are shown, the dark one that the model is the
-     * machine alone. The widget is rendered at panel coordinates under a pose translated to the page's origin, the
-     * way the other pages of this GUI draw Oritech's widgets, so its own hover state is fed the panel relative mouse.
+     * Its switch graphic is the same one Oritech uses on the item-filter screen. The widget is rendered at panel
+     * coordinates under a pose translated to the page's origin, so its hover state receives panel-relative mouse
+     * coordinates just like Oritech's other widgets.
      */
     private void drawSurroundingsButton(AddonPageContext context, GuiGraphicsExtractor graphics,
             TransferAddonState.Preview preview, float partialTick, double mouseX, double mouseY) {
         var label = Component.translatable(SURROUNDINGS_KEY);
-        int width = Minecraft.getInstance().font.width(label) + 12;
+        var button = ToggleWidget.of(0, SURROUNDINGS_BUTTON_Y, label, preview.surroundings(), (widget, enabled) -> {
+        }).withTextColor(AddonPanelStyle.PANEL_TEXT);
+        int width = button.getWidth();
         int x = (context.panelWidth() - width) / 2;
-
-        var button = preview.surroundings()
-                ? ButtonWidget.panel(x, SURROUNDINGS_BUTTON_Y, width, SURROUNDINGS_BUTTON_HEIGHT, label, widget -> {
-                })
-                : ButtonWidget.darkPanel(x, SURROUNDINGS_BUTTON_Y, width, SURROUNDINGS_BUTTON_HEIGHT, label,
-                        widget -> {
-                        }).withTextColor(OritechWidgetScreen.SEPARATOR_COLOR);
+        button.setPosition(x, SURROUNDINGS_BUTTON_Y);
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(context.screenX(0), context.screenY(0));
@@ -313,10 +308,12 @@ public final class TransferAddonPage implements AddonPage {
         graphics.pose().popMatrix();
     }
 
-    /** True while the pointer is over the surrounding blocks button, in panel relative coordinates. */
+    /** True while the pointer is over the surrounding-block switch and label, in panel relative coordinates. */
     private static boolean isOverSurroundingsButton(AddonPageContext context, double mouseX, double mouseY) {
-        var label = Component.translatable(SURROUNDINGS_KEY);
-        int width = Minecraft.getInstance().font.width(label) + 12;
+        var button = ToggleWidget.of(0, SURROUNDINGS_BUTTON_Y, Component.translatable(SURROUNDINGS_KEY), false,
+                (widget, enabled) -> {
+                });
+        int width = button.getWidth();
         int x = (context.panelWidth() - width) / 2;
         return mouseX >= x && mouseX < x + width
                 && mouseY >= SURROUNDINGS_BUTTON_Y && mouseY < SURROUNDINGS_BUTTON_Y + SURROUNDINGS_BUTTON_HEIGHT;
