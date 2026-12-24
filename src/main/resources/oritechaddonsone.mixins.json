@@ -11,11 +11,14 @@
     "ItemStacksResourceHandlerMixin",
     "ItemUseMixin",
     "MachineAddonControllerMixin",
+    "MachineAddonControllerDestroyMixin",
     "LaserAimIndexMixin",
     "LaserTargetDesignatorMixin",
     "MachineBaseInvokers",
     "MachineBlockEntitySyncMixin",
     "NetworkedBlockEntityStorageBonusMixin",
+    "SlotRangeResourceHandlerDestroyMixin",
+    "StacksResourceHandlerDestroyMixin",
     "SimpleFluidStorageMixin"
   ],
   "client": [

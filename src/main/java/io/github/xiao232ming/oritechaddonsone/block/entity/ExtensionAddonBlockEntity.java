@@ -60,6 +60,9 @@ import rearth.oritech.util.ScreenProvider;
 import io.github.xiao232ming.oritechaddonsone.Config;
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.addon.AddonBonusSource;
+import io.github.xiao232ming.oritechaddonsone.addon.DestroyAddons;
+import io.github.xiao232ming.oritechaddonsone.addon.DestroySettings;
+import io.github.xiao232ming.oritechaddonsone.addon.DestroySettingsHost;
 import io.github.xiao232ming.oritechaddonsone.addon.StorageBonusHolder;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
@@ -93,7 +96,8 @@ import io.github.xiao232ming.oritechaddonsone.wireless.ForceLoadedChunks;
  * authoritative.
  */
 public class ExtensionAddonBlockEntity extends AddonBlockEntity
-        implements Container, MenuProvider, EnergyProvider, AddonBonusSource, ItemProvider, FluidProvider {
+        implements Container, MenuProvider, EnergyProvider, AddonBonusSource, ItemProvider, FluidProvider,
+        DestroySettingsHost {
 
     private final ExtensionAddonType type;
 
@@ -119,6 +123,9 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
      * slots are usable. That way lowering the configured amount never destroys stored plugins.
      */
     private final NonNullList<ItemStack> items = NonNullList.withSize(STORAGE_SIZE, ItemStack.EMPTY);
+
+    /** Configuration of the destroy plugin stored here (or of this placed destroy plugin itself). */
+    private DestroySettings destroySettings = DestroySettings.DEFAULT;
 
     /** Feeds the connected machine while an acceptor plugin is inserted. */
     private final EnergyHandler delegatedStorage = new DelegatingEnergyStorage(this::getMainStorage, this::isEnergyInputActive);
@@ -362,6 +369,29 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         }
 
         return count;
+    }
+
+    /** Number of destroy addons stored in this block (a stack counts per item). */
+    public int destroyAddonCount() {
+        return countPlugins(OritechAddonsOne.DESTROY_ADDON.get());
+    }
+
+    @Override
+    public boolean hasDestroyAddon() {
+        return type == ExtensionAddonType.TYPE_2 && destroyAddonCount() > 0;
+    }
+
+    @Override
+    public DestroySettings destroySettings() {
+        return destroySettings;
+    }
+
+    @Override
+    public void setDestroySettings(DestroySettings settings) {
+        if (settings == null || settings.equals(destroySettings)) return;
+        destroySettings = settings;
+        setChanged();
+        DestroyAddons.refreshForHost(this);
     }
 
     // ------------------------------------------------------------------ redstone input (control unit plugin)
@@ -1834,6 +1864,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         // the machine's shared cell settings and this block's own six-face settings, so that this block
         // alone is enough to restore them (see MachineFaceConfigs#save)
         MachineFaceConfigs.save(this, output);
+        destroySettings.save(output.child("destroy"));
     }
 
     @Override
@@ -1848,6 +1879,7 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
         redstone.load(input);        // the machine's shared cell settings and this block's own six-face settings; the machine's controller
         // offset is read by the superclass above, so servedMachinePos() is available here
         MachineFaceConfigs.load(this, input);
+        destroySettings = DestroySettings.load(input.childOrEmpty("destroy"));
         // the machine cannot be named at this moment, so the merge happens once it can (see mergePending)
         markMergePending();
         syncCellFaces();

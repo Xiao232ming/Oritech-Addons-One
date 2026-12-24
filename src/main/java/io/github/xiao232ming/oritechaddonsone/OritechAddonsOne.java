@@ -39,9 +39,11 @@ import rearth.oritech.block.blocks.addons.MachineAddonBlock;
 import rearth.oritech.block.entity.addons.AddonBlockEntity;
 import rearth.oritech.init.BlockEntitiesContent;
 
+import io.github.xiao232ming.oritechaddonsone.addon.DestroyAddons;
 import io.github.xiao232ming.oritechaddonsone.addon.MachineStorageBonuses;
 import io.github.xiao232ming.oritechaddonsone.addon.StorageBonusHolder;
 import io.github.xiao232ming.oritechaddonsone.block.ChunkAnchorAddonBlock;
+import io.github.xiao232ming.oritechaddonsone.block.DestroyAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
 import io.github.xiao232ming.oritechaddonsone.block.PaintableChunkAnchorAddonBlock;
@@ -55,6 +57,7 @@ import io.github.xiao232ming.oritechaddonsone.block.FluidProxyAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.TransferAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.WirelessExtensionAddonBlock;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ChunkAnchorAddonBlockEntity;
+import io.github.xiao232ming.oritechaddonsone.block.entity.DestroyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtenderFaceStorage;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtenderFaceFluidStorage;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
@@ -70,6 +73,7 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 import io.github.xiao232ming.oritechaddonsone.menu.FaceFilterMenu;
 import io.github.xiao232ming.oritechaddonsone.network.FilterNetworking;
+import io.github.xiao232ming.oritechaddonsone.network.DestroyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.FluidProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.ProxyNetworking;
 import io.github.xiao232ming.oritechaddonsone.network.RedstoneNetworking;
@@ -172,6 +176,15 @@ public class OritechAddonsOne {
     public static final DeferredBlock<PluginAddonBlock> TANK_ADDON = BLOCKS.registerBlock(
             "tank_addon",
             properties -> new PaintablePluginAddonBlock(properties, pluginAddonSettings()),
+            OritechAddonsOne::blockProperties);
+
+    /**
+     * 销毁插件 - a neutral plugin that voids machine outputs. It can be attached to a machine or stored in
+     * a Type II extension addon. Its artwork temporarily reuses the warehouse addon's models and textures.
+     */
+    public static final DeferredBlock<DestroyAddonBlock> DESTROY_ADDON = BLOCKS.registerBlock(
+            "destroy_addon",
+            properties -> new DestroyAddonBlock(properties, pluginAddonSettings()),
             OritechAddonsOne::blockProperties);
 
     /**
@@ -300,6 +313,12 @@ public class OritechAddonsOne {
                     () -> "+" + Config.tankAddonCapacity() + " mB"),
             () -> new Item.Properties().useBlockDescriptionPrefix());
 
+    /** Block item of 销毁插件; its description line has no bonus number. */
+    public static final DeferredItem<BlockItem> DESTROY_ADDON_ITEM = ITEMS.registerItem(
+            "destroy_addon",
+            properties -> new PluginAddonItem(DESTROY_ADDON.get(), properties),
+            () -> new Item.Properties().useBlockDescriptionPrefix());
+
     /**
      * Block item of the anchor plugin. Its description line has no number of its own - the plugin forces a
      * chunk, it does not change a stat - so the item is registered without a green bonus argument and the
@@ -372,6 +391,11 @@ public class OritechAddonsOne {
                             WAREHOUSE_ADDON.get(), TANK_ADDON.get(), CHUNK_ANCHOR_ADDON.get(),
                             EXTENSION_TRANSFER_ADDON.get()));
 
+    /** Placed destroy plugin has its own block entity because it stores the destroy configuration. */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DestroyAddonBlockEntity>> DESTROY_ADDON_ENTITY =
+            BLOCK_ENTITIES.register("destroy_addon",
+                    () -> new BlockEntityType<>(DestroyAddonBlockEntity::new, DESTROY_ADDON.get()));
+
     /**
      * Block entity type of the transfer addon. It is not part of {@link #PLUGIN_ADDON_ENTITY}: the placed
      * plugin has behaviour of its own (see {@link ExtensionTransferAddonBlockEntity}), so it uses the menu and the
@@ -424,6 +448,7 @@ public class OritechAddonsOne {
                         output.accept(WIRELESS_EXTENSION_ADDON_3_ITEM.get());
                         output.accept(WAREHOUSE_ADDON_ITEM.get());
                         output.accept(TANK_ADDON_ITEM.get());
+                        output.accept(DESTROY_ADDON_ITEM.get());
                         output.accept(CHUNK_ANCHOR_ADDON_ITEM.get());
                         output.accept(EXTENSION_TRANSFER_ADDON_ITEM.get());
                         output.accept(TRANSFER_ADDON_ITEM.get());
@@ -530,6 +555,7 @@ public class OritechAddonsOne {
         modEventBus.addListener(FluidProxyNetworking::register);
         modEventBus.addListener(FilterNetworking::register);
         modEventBus.addListener(RedstoneNetworking::register);
+        modEventBus.addListener(DestroyNetworking::register);
 
         // The machine caches are static and keyed by dimension and position; a server that stops has to drop
         // them, or the next world in the same client process would read the previous one's settings and the old
@@ -560,6 +586,7 @@ public class OritechAddonsOne {
         AnchorForceLoad.clear();
         LaserAimIndex.clear();
         MachineStorageBonuses.clearCaches();
+        DestroyAddons.clearCaches();
         ExtensionAddonType.invalidateCategoryCache();
     }
 

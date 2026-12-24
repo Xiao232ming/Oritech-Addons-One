@@ -59,6 +59,9 @@ public final class AddonPageRegistry {
      */
     private static final AddonPage TRANSFER = new TransferAddonPage();
 
+    /** The destroy page: configuration of a destroy addon stored in a Type II addon or placed on a machine. */
+    private static final AddonPage DESTROY = new DestroyAddonPage();
+
     private AddonPageRegistry() {
     }
 
@@ -77,9 +80,12 @@ public final class AddonPageRegistry {
         if (menu.transferOnly()) return List.of(TRANSFER);
         if (menu.fluidProxyOnly()) return List.of(FLUID_PROXY);
         if (menu.extensionTransferOnly()) return List.of(EXTENSION_TRANSFER);
+        if (menu.destroyOnly()) return List.of(DESTROY);
 
-        return pages(menu.hasInventoryProxy(), menu.hasExtensionTransferAddon(), menu.hasTransferAddon(),
-                menu.hasRedstoneAddon(), menu.hasFluidProxy());
+        var pages = new ArrayList<>(pages(menu.hasInventoryProxy(), menu.hasExtensionTransferAddon(),
+                menu.hasTransferAddon(), menu.hasRedstoneAddon(), menu.hasFluidProxy()));
+        if (menu.hasDestroyAddon()) pages.add(DESTROY);
+        return List.copyOf(pages);
     }
 
     /**
@@ -155,5 +161,10 @@ public final class AddonPageRegistry {
      */
     public static AddonPage transferPage() {
         return TRANSFER;
+    }
+
+    /** The destroy page instance. */
+    public static AddonPage destroyPage() {
+        return DESTROY;
     }
 }

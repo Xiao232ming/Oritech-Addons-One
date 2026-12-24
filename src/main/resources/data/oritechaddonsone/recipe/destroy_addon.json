@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#c:plates/plastic",
+    "B": "minecraft:lava_bucket",
+    "C": "#minecraft:planks",
+    "D": "#oritech:plating"
+  },
+  "pattern": [
+    "AAA",
+    "ABA",
+    "CDC"
+  ],
+  "result": {
+    "id": "oritechaddonsone:destroy_addon"
+  }
+}

@@ -135,5 +135,18 @@
   "gui.oritechaddonsone.filter.tooltip.nbt": "当前仅检查列出物品的自定义NBT数据",
   "gui.oritechaddonsone.filter.tooltip.no_nbt": "当前只检查物品的类型或id",
   "gui.oritechaddonsone.filter.tooltip.components": "当前检查所列物品的所有数据组件",
-  "gui.oritechaddonsone.filter.tooltip.no_components": "当前忽略所有数据组件，如附魔，能量等。"
+  "gui.oritechaddonsone.filter.tooltip.no_components": "当前忽略所有数据组件，如附魔，能量等。",
+  "block.oritechaddonsone.destroy_addon": "销毁插件",
+  "container.oritechaddonsone.destroy_addon": "销毁插件",
+  "tooltip.oritechaddonsone.destroy_addon.desc": "销毁机器溢出或指定筛选范围内的产出物品与流体",
+  "gui.oritechaddonsone.page.destroy": "销毁",
+  "gui.oritechaddonsone.page.destroy.tooltip": "选择溢出销毁或筛选销毁模式",
+  "gui.oritechaddonsone.destroy.mode.overflow": "溢出销毁",
+  "gui.oritechaddonsone.destroy.mode.filter": "筛选销毁",
+  "gui.oritechaddonsone.destroy.items": "销毁物品",
+  "gui.oritechaddonsone.destroy.fluids": "销毁流体",
+  "gui.oritechaddonsone.destroy.loading": "正在读取销毁配置……",
+  "gui.oritechaddonsone.destroy.no_machine": "未连接机器",
+  "gui.oritechaddonsone.destroy.tooltip.item": "手持物品点击设置筛选，空手点击清除",
+  "gui.oritechaddonsone.destroy.tooltip.fluid": "手持流体容器左键设置，右键清除"
 }
