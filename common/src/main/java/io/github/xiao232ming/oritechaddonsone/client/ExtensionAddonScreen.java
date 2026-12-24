@@ -12,6 +12,7 @@ import io.github.xiao232ming.oritechaddonsone.client.page.AddonPageRegistry;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonPickerPanel;
 import io.github.xiao232ming.oritechaddonsone.client.page.AddonTabStrip;
 import io.github.xiao232ming.oritechaddonsone.client.page.FluidProxyState;
+import io.github.xiao232ming.oritechaddonsone.client.page.DestroyPageState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ProxyPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.ExtensionTransferPickerState;
 import io.github.xiao232ming.oritechaddonsone.client.page.TransferPickerState;
@@ -184,6 +185,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         // the fluid page keeps its tank snapshot fresh while it is the visible page; this is the only place
         // it asks, so no render pass ever sends a packet
         FluidProxyState.tick(this.menu, this.tabs.selectedPage() == AddonPageRegistry.fluidProxyPage());
+        DestroyPageState.tick(this.menu, this.tabs.selectedPage() == AddonPageRegistry.destroyPage());
         if (this.tabs.shows(pages)) return;
 
         this.tabs.setPages(pages);
@@ -204,6 +206,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         ExtensionTransferPickerState.clear();
         TransferPickerState.clear();
         FluidProxyState.clear();
+        DestroyPageState.clear();
         // only this GUI's own model: another addon screen can be open at the same time
         var level = this.minecraft == null ? null : this.minecraft.level;
         if (level != null) {

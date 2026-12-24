@@ -20,6 +20,7 @@ import io.github.xiao232ming.oritechaddonsone.Config;
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionAddonBlockEntity;
+import io.github.xiao232ming.oritechaddonsone.block.entity.DestroyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ExtensionTransferAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.FluidProxyAddonBlockEntity;
 import io.github.xiao232ming.oritechaddonsone.block.entity.MachineFaceConfigs;
@@ -732,6 +733,17 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
         return blockEntity() instanceof FluidProxyAddonBlockEntity;
     }
 
+    /** True while this menu belongs to a destroy plugin placed directly on a machine. */
+    public boolean destroyOnly() {
+        return blockEntity() instanceof DestroyAddonBlockEntity;
+    }
+
+    /** True while the destroy page has a configuration source in this block. */
+    public boolean hasDestroyAddon() {
+        var blockEntity = blockEntity();
+        return blockEntity != null && blockEntity.hasDestroyAddon();
+    }
+
     /** Number of fluid proxy addons stored in this block (a placed plugin stores none). */
     public int fluidProxyAddonCount() {
         var blockEntity = blockEntity();
@@ -866,6 +878,8 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
+        if (destroyOnly()) return ItemStack.EMPTY;
+
         var moved = ItemStack.EMPTY;
         var slot = slots.get(index);
         // The plugin slots keep their indices 0 .. pluginSlots - 1; the reserved slot follows them, and
