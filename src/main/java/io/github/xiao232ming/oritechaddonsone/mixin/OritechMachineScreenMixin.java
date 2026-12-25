@@ -216,6 +216,10 @@ public abstract class OritechMachineScreenMixin {
         for (BlockPos addonPos : controller.getConnectedAddons()) {
             BlockState addonState = level.getBlockState(addonPos);
             BlockEntity addonEntity = level.getBlockEntity(addonPos);
+            if (!Config.showWirelessDocksInAddonPage()
+                    && addonState.getBlock() instanceof WirelessExtensionAddonBlock) {
+                continue;
+            }
             Vec3i relative = MultiblockMachineEntity.worldToRelativePos(handler.blockPos, addonPos, facing);
             preview.addBlock(addonState, addonEntity, relative);
         }

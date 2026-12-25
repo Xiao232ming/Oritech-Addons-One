@@ -52,8 +52,8 @@ public final class Config {
             .defineInRange("transferFluidPerTick", 1000, 1, 1_000_000);
 
     public static final ModConfigSpec.BooleanValue SHOW_WIRELESS_DOCKS_IN_ADDON_PAGE = BUILDER
-            .comment("Show wireless extension docks in the machine addon page.",
-                    "在机器插件页面显示无线扩展坞。")
+            .comment("Show wireless extension docks in the machine addon page and its 3D preview.",
+                    "在机器插件页面及其三维预览中显示无线扩展坞。")
             .define("showWirelessDocksInAddonPage", true);
 
     public static final ModConfigSpec.BooleanValue SHOW_CABLE_CONNECTION_OVERLAY = BUILDER
@@ -123,9 +123,9 @@ public final class Config {
     }
 
     /**
-     * Whether the addon pages list the machine's wireless extension addons. Both pages ask this - the stock
-     * page of the upgradable machines and the one this mod adds to the machines that have none - so turning
-     * it off restores Oritech's original page everywhere.
+     * Whether the addon pages list the machine's wireless extension addons and their 3D preview models.
+     * Both pages ask this - the stock page of the upgradable machines and the one this mod adds to the
+     * machines that have none - so turning it off restores Oritech's original page everywhere.
      */
     public static boolean showWirelessDocksInAddonPage() {
         try {

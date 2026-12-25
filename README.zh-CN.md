@@ -50,7 +50,7 @@
 | `tankAddonCapacity` | 8000 | 1000 – 32000 | 每个储罐插件为机器每个流体罐增加的容量（mB） |
 | `transferItemsPerTick` | 64 | 1 – 6400 | 每个已配置面每 tick 搬运的物品数 |
 | `transferFluidPerTick` | 1000 | 1 – 1000000 | 每个已配置面每 tick 搬运的流体量（mB） |
-| `showWirelessDocksInAddonPage` | true | – | 在 Oritech 自带的插件页面中列出该机器的无线扩展坞 |
+| `showWirelessDocksInAddonPage` | true | – | 在 Oritech 自带的插件页面及其三维预览中列出该机器的无线扩展坞并显示其模型 |
 | `showCableConnectionOverlay` | true | – | 扩展插件连接线缆时的视觉效果 |
 
 ## 🎮 游戏版本与前置
