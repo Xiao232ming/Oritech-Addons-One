@@ -50,7 +50,7 @@ The common config is `config/oritechaddonsone-common.toml`.
 | `tankAddonCapacity` | 8000 | 1000 – 32000 | mB one tank addon adds to every machine tank |
 | `transferItemsPerTick` | 64 | 1 – 6400 | Items one configured face moves per tick |
 | `transferFluidPerTick` | 1000 | 1 – 1000000 | mB of fluid one configured face moves per tick |
-| `showWirelessDocksInAddonPage` | true | – | List the machine's wireless addons in Oritech's own addon page |
+| `showWirelessDocksInAddonPage` | true | – | List the machine's wireless addons and show their models in the machine addon page and its 3D preview |
 | `showCableConnectionOverlay` | true | – | Draw the energised acceptor plugin on an extension addon while a cable is connected |
 
 ## 🎮 Game versions & dependencies

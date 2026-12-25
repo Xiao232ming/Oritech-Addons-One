@@ -12,9 +12,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Vec3i;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 import rearth.oritech.api.screen.UIComponent;
+import rearth.oritech.api.screen.widgets.BlockPreviewWidget;
 import rearth.oritech.api.screen.widgets.BoxWidget;
 import rearth.oritech.api.screen.widgets.ItemWidget;
 import rearth.oritech.api.screen.widgets.LabelWidget;
@@ -95,6 +99,29 @@ public abstract class UpgradableOritechScreenMixin {
             if (level.getBlockState(addonPos).getBlock() instanceof MachineAddonBlock) rows++;
         }
         return rows * oritechaddonsone$ROW_HEIGHT;
+    }
+
+    /**
+     * Adds a preview block unless the config hides wireless extension docks from the machine preview.
+     * The preview is a picture of the machine's connections, so hiding its rows should hide the matching
+     * dock models too instead of leaving floating addons with no entry in the list.
+     */
+    @Unique
+    private void oritechaddonsone$addPreviewBlock(BlockPreviewWidget preview, BlockState state,
+                                                   BlockEntity entity, Vec3i relative) {
+        if (!Config.showWirelessDocksInAddonPage() && state.getBlock() instanceof WirelessExtensionAddonBlock) {
+            return;
+        }
+        preview.addBlock(state, entity, relative);
+    }
+
+    /** Adds the machine preview blocks, filtering wireless docks when the config hides their list rows. */
+    @Redirect(method = "toggleAddonOverlay",
+            at = @At(value = "INVOKE",
+                    target = "Lrearth/oritech/api/screen/widgets/BlockPreviewWidget;addBlock(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/core/Vec3i;)V"))
+    private void oritechaddonsone$filterWirelessPreviewDock(BlockPreviewWidget preview, BlockState state,
+                                                             BlockEntity entity, Vec3i relative) {
+        oritechaddonsone$addPreviewBlock(preview, state, entity, relative);
     }
 
     /**
