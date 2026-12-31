@@ -35,7 +35,9 @@ public final class AddonPanelStyle {
 
     /**
      * Backdrop a page's configuration panel paints over the panel before it draws itself, so the modal reads
-     * as a step of its own and nothing of the page behind it shows through.
+     * as a step of its own and nothing of the page behind it shows through. The tab strip is veiled with the
+     * same colour while such a panel is open, because it is painted after the backdrop and would otherwise
+     * stay bright next to it.
      */
     public static final int MODAL_BACKDROP = 0xD0000000;
 

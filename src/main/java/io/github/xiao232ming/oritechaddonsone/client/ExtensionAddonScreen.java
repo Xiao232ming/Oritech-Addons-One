@@ -159,10 +159,7 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         // the whole panel, and the player inventory is extracted after the page - so the inventory is hidden while
         // one of those panels is open, which is what makes the panel read as a full page like Oritech's own
         // inventory proxy screen. The slot positions, their ids and everything the server sees are untouched.
-        var modalOpen = ProxyPickerState.isOpen(this.menu.position())
-                || ExtensionTransferPickerState.isOpen(this.menu.position())
-                || TransferPickerState.isOpen(this.menu.position())
-                || FluidProxyState.isOpen(this.menu.position());
+        var modalOpen = modalOpen();
         // The 传输插件 page is a whole page of its own besides that: it is the only page of the placed plugin and one
         // tab of an Extension Addon that stores one, and while it is visible the panel is the transfer configuration -
         // the model, the counter and the hint - with no inventory under it, exactly like the placed plugin's screen.
@@ -177,6 +174,19 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
         // the player inventory out of the way as well
         this.menu.setPlayerSlotsActive(!modalOpen && !this.menu.transferOnly() && !this.menu.fluidProxyOnly()
                 && !transferOnly && !redstoneOnly);
+    }
+
+    /**
+     * True while one of the pages has its configuration panel open over the panel: the picker of the Item
+     * Proxy, Extension Transfer and 传输插件 pages, or the tank picker of the Fluid Proxy page. Each of them
+     * is a modal step over the whole panel, which is what both the slot activity ({@link #syncVisiblePage})
+     * and the veiling of the tab strip ({@link #extractBackground}) go by.
+     */
+    private boolean modalOpen() {
+        return ProxyPickerState.isOpen(this.menu.position())
+                || ExtensionTransferPickerState.isOpen(this.menu.position())
+                || TransferPickerState.isOpen(this.menu.position())
+                || FluidProxyState.isOpen(this.menu.position());
     }
 
     /**
@@ -462,5 +472,10 @@ public class ExtensionAddonScreen extends AbstractContainerScreen<ExtensionAddon
 
         // the tab strip on the right edge, painted last so the selected tab covers the panel border
         this.tabs.render(graphics, mouseX, mouseY, partialTick);
+
+        // while a configuration panel is open the strip belongs to the page behind that modal's backdrop like
+        // everything else in the panel. It is painted after the backdrop, so it is veiled with its colour here -
+        // otherwise the selected tab stayed the one bright shape next to a dark modal
+        if (modalOpen()) this.tabs.veil(graphics);
     }
 }

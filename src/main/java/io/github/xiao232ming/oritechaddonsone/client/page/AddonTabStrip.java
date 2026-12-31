@@ -135,6 +135,16 @@ public final class AddonTabStrip {
     }
 
     /**
+     * Covers every visible tab with the backdrop colour of a page's open configuration panel, which the strip
+     * is painted after; see {@link AddonTabWidget#veil}.
+     */
+    public void veil(GuiGraphicsExtractor graphics) {
+        for (var tab : tabs) {
+            if (tab.isVisible()) tab.veil(graphics);
+        }
+    }
+
+    /**
      * Consumes a click on a tab, in screen coordinates. Returns {@code false} while the click is not on a
      * tab, so the screen can hand it to the page and then to the slot logic unchanged.
      */
