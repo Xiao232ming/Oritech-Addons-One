@@ -40,9 +40,14 @@ public final class TransferFaceRenderer {
     private static final int BUTTON_WIDTH = 40;
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_GAP = 14;
-    private static final int BUTTON_Y = 30;
+    private static final int BUTTON_Y = 20;
+    /** Height of Oritech's toggle switch, which is sixteen pixels tall, label included. */
     private static final int AUTOMATION_HEIGHT = 16;
-    private static final int AUTOMATION_Y = 60;
+    /**
+     * Top edge of the switch: ten pixels under the plates, and - with its sixteen pixels - ending six pixels
+     * above the 过滤 button, which it used to overlap by four.
+     */
+    private static final int AUTOMATION_Y = 50;
     /** The 过滤 row: one button under the automation row and above the prompt line. */
     private static final int FILTER_WIDTH = 60;
     private static final int FILTER_HEIGHT = 12;
