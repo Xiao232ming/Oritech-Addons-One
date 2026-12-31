@@ -204,7 +204,8 @@ public final class FluidProxyAddonPage implements AddonPage {
         var font = Minecraft.getInstance().font;
 
         if (modal) {
-            graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(), 0xD0000000);
+            graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(),
+                    AddonPanelStyle.MODAL_BACKDROP);
         }
 
         int panelX = context.screenX(placed.innerX());

@@ -87,7 +87,8 @@ public final class TransferFaceRenderer {
 
         // a dark backdrop over the whole panel, so the modal reads as a step of its own and nothing of the page
         // behind it shows through
-        graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(), 0xD0000000);
+        graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(),
+                AddonPanelStyle.MODAL_BACKDROP);
 
         graphics.pose().translate(context.screenX(placed.innerX()), context.screenY(placed.innerY()), 0f);
 

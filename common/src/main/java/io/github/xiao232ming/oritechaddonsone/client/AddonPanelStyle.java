@@ -33,6 +33,11 @@ public final class AddonPanelStyle {
 
     /** Dark veil drawn over the type III slot hints so they read as a dim background icon. */
     public static final int HINT_VEIL = 0x99000000;
+    /**
+     * Backdrop a page's configuration panel paints over the panel before it draws itself, so the modal reads
+     * as a step of its own and nothing of the page behind it shows through.
+     */
+    public static final int MODAL_BACKDROP = 0xD0000000;
     /** z the GUI stores items at (see {@code GuiGraphics#renderItem}). */
     public static final float ITEM_Z = 150.0F;
     /** z of the pushed back type III hint icons: behind the veil, still behind real items. */
