@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 
+import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonMenu;
 
@@ -132,6 +133,23 @@ public final class AddonTabStrip {
         for (var tab : tabs) {
             tab.render(graphics, mouseX, mouseY, partialTick);
         }
+    }
+
+    /**
+     * Covers every visible tab with the backdrop colour of a page's open configuration panel, which the strip
+     * is painted after; see {@link AddonTabWidget#veil}.
+     * <p>
+     * The veil is drawn at {@link AddonPanelStyle#TAB_VEIL_Z}: the tabs themselves are at z 0 and their item
+     * icons at {@link AddonPanelStyle#ITEM_Z}, so on this version - where the GUI depth tests everything flat
+     * - only a fill above both covers the icon of a tab as well.
+     */
+    public void veil(GuiGraphics graphics) {
+        graphics.pose().pushPose();
+        graphics.pose().translate(0.0F, 0.0F, AddonPanelStyle.TAB_VEIL_Z);
+        for (var tab : tabs) {
+            if (tab.isVisible()) tab.veil(graphics);
+        }
+        graphics.pose().popPose();
     }
 
     /**

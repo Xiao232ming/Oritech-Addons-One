@@ -35,7 +35,9 @@ public final class AddonPanelStyle {
     public static final int HINT_VEIL = 0x99000000;
     /**
      * Backdrop a page's configuration panel paints over the panel before it draws itself, so the modal reads
-     * as a step of its own and nothing of the page behind it shows through.
+     * as a step of its own and nothing of the page behind it shows through. The tab strip is veiled with the
+     * same colour while such a panel is open, because it is painted after the backdrop and would otherwise
+     * stay bright next to it.
      */
     public static final int MODAL_BACKDROP = 0xD0000000;
     /** z the GUI stores items at (see {@code GuiGraphics#renderItem}). */
@@ -44,6 +46,15 @@ public final class AddonPanelStyle {
     public static final float HINT_ICON_Z = 50.0F;
     /** z of the veil: in front of the hint icons, behind real items and item decorations. */
     public static final int HINT_VEIL_Z = 60;
+    /**
+     * z of the veil over the tab strip while a page's configuration panel is open: above the strip's own
+     * plane and the item icons its tabs draw at {@link #ITEM_Z} ({@code 200} is where vanilla puts item
+     * decorations for the same reason), and below the configuration page the 传输插件 page draws at
+     * {@code FacePreviewWidget#OVER_MODEL_Z}. Being in between keeps the veil to one layer: the depth test
+     * lets it cover the tabs wherever they are visible, and refuses it where that page's backdrop already
+     * covered them.
+     */
+    public static final int TAB_VEIL_Z = 200;
 
     /**
      * Colours of the info text the wireless page writes <em>on</em> the panel body. The panel is light

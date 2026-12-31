@@ -152,4 +152,20 @@ public final class AddonTabWidget extends UIComponent {
             graphics.fill(panelRight - 2, top, panelRight, bottom, AddonPanelStyle.PANEL_DARK);
         }
     }
+
+    /**
+     * Covers the tab with the backdrop colour of a page's configuration panel. The strip is painted after
+     * that backdrop (see {@code ExtensionAddonScreen}), so without this the selected tab - the one bright
+     * shape on the right edge - would stay lit next to a dark modal as if it were part of it.
+     * <p>
+     * Exactly the rect the tab painted is covered: the full height while it is selected, the inset one while
+     * it is not (see {@link #drawTab}), so the gaps between the tabs keep the single layer the page's own
+     * backdrop already gave them. The fill is drawn in the pose {@link AddonTabStrip#veil} pushed, i.e. at
+     * {@link AddonPanelStyle#TAB_VEIL_Z}.
+     */
+    void veil(GuiGraphics graphics) {
+        int inset = active ? 0 : INSET;
+        graphics.fill(this.x, this.y + inset, this.x + ExtensionAddonLayout.TAB_WIDTH,
+                this.y + ExtensionAddonLayout.TAB_HEIGHT - inset, AddonPanelStyle.MODAL_BACKDROP);
+    }
 }
