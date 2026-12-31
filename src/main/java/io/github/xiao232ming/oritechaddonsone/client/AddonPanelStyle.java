@@ -34,6 +34,12 @@ public final class AddonPanelStyle {
     public static final int HINT_VEIL = 0x99000000;
 
     /**
+     * Backdrop a page's configuration panel paints over the panel before it draws itself, so the modal reads
+     * as a step of its own and nothing of the page behind it shows through.
+     */
+    public static final int MODAL_BACKDROP = 0xD0000000;
+
+    /**
      * Colours of the info text the wireless page writes <em>on</em> the panel body. The panel is light
      * grey, so this text has to be dark - the green and grey the binding line under the panel used are
      * unreadable on it.

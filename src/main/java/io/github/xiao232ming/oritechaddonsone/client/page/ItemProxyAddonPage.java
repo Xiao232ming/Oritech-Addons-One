@@ -219,7 +219,8 @@ public final class ItemProxyAddonPage implements AddonPage {
         // a dark backdrop over the drawn panel, so the picker reads as a modal step and neither the net
         // nor the counter behind it shows through. It is drawn first and in screen space, so it can never
         // cover the configuration page itself.
-        graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(), 0xD0000000);
+        graphics.fill(context.left(), context.top(), context.panelRight(), context.panelBottom(),
+                AddonPanelStyle.MODAL_BACKDROP);
 
         // from here on everything is drawn in the configuration page's own coordinate system: one
         // translate to the panel's top left corner in screen space, then every child at the panel relative
