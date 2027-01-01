@@ -13,7 +13,6 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -343,8 +342,9 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
      * <p>
      * A {@link BlockModelRenderState} draws a block with its own render type and its own opaque vertex colours, so
      * there is nowhere to ask it for an alpha. This subclass keeps the parts the resolver collects and submits them
-     * itself through the translucent block sheet with {@link #GHOST_COLOR} in every vertex - the same geometry the
-     * block would have in the world, only at 30% opacity.
+     * itself through {@link GhostBlockRenderType} with {@link #GHOST_COLOR} in every vertex - the same geometry the
+     * block would have in the world, only at 30% opacity. That type is the translucent block sheet without its depth
+     * write, so the markings drawn afterwards stay on top of the blocks (see {@link GhostBlockRenderType}).
      * <p>
      * The parts are captured in {@link #setupModel}: the resolver calls it when it updates this state, and its return
      * value is the list it then fills with the block's quads.
@@ -369,7 +369,7 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
             quad.setLightCoords(light);
             quad.setOverlayCoords(overlay);
 
-            collector.submitCustomGeometry(poseStack, Sheets.translucentBlockSheet(), (pose, consumer) -> {
+            collector.submitCustomGeometry(poseStack, GhostBlockRenderType.GHOST_BLOCK, (pose, consumer) -> {
                 for (var part : parts) {
                     // the quads of the six faces and then the untagged ones, in the order vanilla's
                     // ModelBlockRenderer submits them. A block that is not a full cube keeps most or all of
