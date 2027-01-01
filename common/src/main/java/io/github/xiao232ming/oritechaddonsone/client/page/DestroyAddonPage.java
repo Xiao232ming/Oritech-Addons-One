@@ -41,7 +41,8 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
  * they edit the same {@link ItemFilterData} the filter is built from - so 白名单, NBT and 组件 mean what they mean
  * on an Oritech pipe, and the server answers by the same rules ({@link DestroySettings#matchesItem}). The three
  * filters are shown in both modes: the addon stores one settings object, and a player who prepares a filter before
- * switching to 筛选销毁 should not have to fill it twice.
+ * switching to 筛选销毁 should not have to fill it twice. In 溢出销毁 they are <b>veiled and not clickable</b>,
+ * because that mode ignores them - showing them live would invite clicks that change nothing.
  * <p>
  * The page owns no state: everything is read out of {@link DestroyPageState} on every frame and every edit is a
  * whole new {@link DestroySettings} handed to it, which is also what sends it to the server.
@@ -73,6 +74,16 @@ public final class DestroyAddonPage implements AddonPage {
 
     /** Bottom of the page's own content, i.e. what {@link #drawnHeight} measures the panel with. */
     private static final int CONTENT_BOTTOM = TANK_ROW_Y + TANK_HEIGHT;
+
+    /**
+     * Veil over the filter controls while the addon runs in 溢出销毁: the panel's own colour at half opacity, so the
+     * grid, the tanks and the switches grey out without disappearing - the settings are still there and a player who
+     * switches back to 筛选销毁 finds them unchanged.
+     */
+    private static final int DISABLED_VEIL = 0x99C6C6C6;
+
+    /** Inset of that veil around the controls it covers, so a dimmed slot frame still reads as a frame. */
+    private static final int VEIL_PADDING = 2;
 
     /**
      * The three switches, right of the grid: the strip that is free because the grid is four columns wide. A switch
@@ -163,6 +174,21 @@ public final class DestroyAddonPage implements AddonPage {
         drawItems(context, graphics, settings);
         drawTanks(context, graphics, settings, mouseX, mouseY);
         drawToggles(context, graphics, settings.items(), partialTick, mouseX, mouseY);
+        // 溢出销毁 ignores the filters, so they are drawn under a veil instead of being left looking editable
+        if (settings.mode() != DestroyMode.FILTER) {
+            drawFilterVeil(context, graphics);
+        }
+    }
+
+    /**
+     * The veil over the filter configuration: it covers the grid, the tank row and the switch column, and nothing of
+     * the mode buttons above them - those are the controls that are still live on this page.
+     */
+    private void drawFilterVeil(AddonPageContext context, GuiGraphics graphics) {
+        graphics.fill(
+                context.screenX(GRID_X - VEIL_PADDING), context.screenY(GRID_Y - VEIL_PADDING),
+                context.screenX(context.panelWidth() - 8), context.screenY(CONTENT_BOTTOM),
+                DISABLED_VEIL);
     }
 
     private static int modeX(AddonPageContext context, int index) {
@@ -295,6 +321,9 @@ public final class DestroyAddonPage implements AddonPage {
             }
         }
 
+        // 溢出销毁 ignores the filters, so nothing under the veil reacts to a click
+        if (settings.mode() != DestroyMode.FILTER) return false;
+
         var toggle = toggleAt(context, settings.items(), mouseX, mouseY);
         if (toggle != null) {
             toggleWidget(context, toggle, settings.items()).handleClick(mouseX, mouseY, button);
@@ -357,6 +386,9 @@ public final class DestroyAddonPage implements AddonPage {
                 return List.of(Component.translatable(modes[index].labelKey()));
             }
         }
+
+        // nothing under the veil is a control while 溢出销毁 is selected
+        if (settings.mode() != DestroyMode.FILTER) return List.of();
 
         var toggle = toggleAt(context, settings.items(), mouseX, mouseY);
         if (toggle != null) {
