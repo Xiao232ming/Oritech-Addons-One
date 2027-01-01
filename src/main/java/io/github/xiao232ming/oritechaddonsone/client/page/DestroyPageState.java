@@ -56,8 +56,10 @@ public final class DestroyPageState {
     }
 
     public static void edit(BlockPos pos, UnaryOperator<DestroySettings> change) {
+        // nothing loaded yet: the edit would be applied to the defaults and shipped to the server as a whole, which
+        // would overwrite settings the client has simply not received yet
         var current = view(pos);
-        if (current == null) current = DestroySettings.DEFAULT;
+        if (current == null) return;
         var next = change.apply(current);
         if (next == null) return;
         put(pos, next);

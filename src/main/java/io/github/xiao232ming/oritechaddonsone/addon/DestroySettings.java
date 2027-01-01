@@ -76,6 +76,7 @@ public record DestroySettings(DestroyMode mode, ItemFilterData items, List<Fluid
     }
 
     public DestroySettings withItem(int index, ItemStack stack) {
+        if (index < 0 || index >= ITEM_SLOTS) return this;
         return new DestroySettings(mode, items.withItem(index, stack), fluids);
     }
 
