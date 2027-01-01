@@ -1,6 +1,8 @@
 package io.github.xiao232ming.oritechaddonsone.client.page;
 
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,14 +17,36 @@ import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
+import rearth.oritech.api.screen.widgets.ToggleWidget;
 
 import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.addon.DestroyMode;
 import io.github.xiao232ming.oritechaddonsone.addon.DestroySettings;
+import io.github.xiao232ming.oritechaddonsone.block.entity.ItemFilterData;
 import io.github.xiao232ming.oritechaddonsone.client.AddonPanelStyle;
 import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
 
-/** The 销毁 page: mode selection plus the 4x3 item and 1x4 fluid filter configuration. */
+/**
+ * The 销毁 page: mode selection, the 4x3 item filter grid, the row of four fluid filters under it and the three
+ * switches of the item filter on their right.
+ * <p>
+ * <b>Why the page is laid out this way.</b> The filters are one block of settings, so they read as one group: the
+ * grid, the tanks directly under it (same left edge, the four tanks in a row) and the switches in the free strip on
+ * the right - which is the room the page has, because the grid only takes four columns. The room under the grid is
+ * <b>reserved by the layout</b> ({@link ExtensionAddonLayout#DESTROY_PLAYER_ROWS_Y}) and only for a block that
+ * really holds a destroy addon, so this page is the only one that pushes the player inventory down; without that
+ * reservation the tank row would land on the inventory label, which is exactly the overlap the page showed before.
+ * <p>
+ * <b>The switches are Oritech's own.</b> They are {@link ToggleWidget}s carrying the labels and tooltips of
+ * Oritech's item filter screen ({@code FaceFilterScreen} of this mod draws the same three on a machine face), and
+ * they edit the same {@link ItemFilterData} the filter is built from - so 白名单, NBT and 组件 mean what they mean
+ * on an Oritech pipe, and the server answers by the same rules
+ * ({@link DestroySettings#matchesItem}). The three filters are shown in both modes: the addon stores one settings
+ * object, and a player who prepares a filter before switching to 筛选销毁 should not have to fill it twice.
+ * <p>
+ * The page owns no state: everything is read out of {@link DestroyPageState} on every frame and every edit is a
+ * whole new {@link DestroySettings} handed to it, which is also what sends it to the server.
+ */
 public final class DestroyAddonPage implements AddonPage {
 
     public static final String ID = "destroy";
@@ -42,10 +66,67 @@ public final class DestroyAddonPage implements AddonPage {
     private static final int GRID_X = 8;
     private static final int GRID_Y = 32;
 
+    /** The four fluid filters: one row under the grid, keeping {@link #GRID_X} as their left edge. */
     private static final int TANK_WIDTH = 14;
     private static final int TANK_HEIGHT = 40;
     private static final int TANK_GAP = 6;
-    private static final int TANK_Y = 38;
+    private static final int TANK_ROW_Y = GRID_Y + GRID_ROWS * SLOT_SIZE + 4;
+
+    /** Bottom of the page's own content, i.e. what {@link #drawnHeight} measures the panel with. */
+    private static final int CONTENT_BOTTOM = TANK_ROW_Y + TANK_HEIGHT;
+
+    /**
+     * The three switches, right of the grid: the strip that is free because the grid is four columns wide. A
+     * switch is thirty pixels of graphic plus its label, so the whole column stays inside the panel.
+     */
+    private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 16;
+    private static final int TOGGLE_Y = GRID_Y;
+    private static final int TOGGLE_PITCH = 20;
+
+    /**
+     * One switch of the item filter: its label, the two tooltips the state picks from, and how it is read out of and
+     * written into the filter. The three are the switches of Oritech's own item filter, and the rules behind them
+     * (including 组件 bringing NBT along) live in {@link ItemFilterData}, not here.
+     */
+    private enum FilterSwitch {
+        WHITELIST("gui.oritechaddonsone.filter.whitelist",
+                "gui.oritechaddonsone.filter.tooltip.whitelist", "gui.oritechaddonsone.filter.tooltip.blacklist",
+                ItemFilterData::useWhitelist, ItemFilterData::withWhitelist),
+        NBT("gui.oritechaddonsone.filter.nbt",
+                "gui.oritechaddonsone.filter.tooltip.nbt", "gui.oritechaddonsone.filter.tooltip.no_nbt",
+                ItemFilterData::useNbt, ItemFilterData::withNbt),
+        COMPONENTS("gui.oritechaddonsone.filter.components",
+                "gui.oritechaddonsone.filter.tooltip.components", "gui.oritechaddonsone.filter.tooltip.no_components",
+                ItemFilterData::useComponents, ItemFilterData::withComponents);
+
+        private final String labelKey;
+        private final String onTooltipKey;
+        private final String offTooltipKey;
+        private final Function<ItemFilterData, Boolean> reader;
+        private final BiFunction<ItemFilterData, Boolean, ItemFilterData> writer;
+
+        FilterSwitch(String labelKey, String onTooltipKey, String offTooltipKey,
+                Function<ItemFilterData, Boolean> reader, BiFunction<ItemFilterData, Boolean, ItemFilterData> writer) {
+            this.labelKey = labelKey;
+            this.onTooltipKey = onTooltipKey;
+            this.offTooltipKey = offTooltipKey;
+            this.reader = reader;
+            this.writer = writer;
+        }
+
+        private boolean value(ItemFilterData items) {
+            return this.reader.apply(items);
+        }
+
+        private ItemFilterData with(ItemFilterData items, boolean value) {
+            return this.writer.apply(items, value);
+        }
+
+        /** Tooltip line of this switch in the state the filter is in: the label alone is ambiguous. */
+        private String tooltipKey(ItemFilterData items) {
+            return value(items) ? this.onTooltipKey : this.offTooltipKey;
+        }
+    }
 
     @Override
     public String id() {
@@ -69,7 +150,7 @@ public final class DestroyAddonPage implements AddonPage {
 
     @Override
     public int drawnHeight(ExtensionAddonLayout layout) {
-        return layout.pageHeight(GRID_Y + GRID_ROWS * SLOT_SIZE + 2);
+        return layout.pageHeight(CONTENT_BOTTOM);
     }
 
     @Override
@@ -85,10 +166,9 @@ public final class DestroyAddonPage implements AddonPage {
         }
 
         drawModes(context, graphics, settings.mode(), mouseX, mouseY);
-        if (settings.mode() == DestroyMode.FILTER) {
-            drawItems(context, graphics, settings);
-            drawTanks(context, graphics, settings, mouseX, mouseY);
-        }
+        drawItems(context, graphics, settings);
+        drawTanks(context, graphics, settings, mouseX, mouseY);
+        drawToggles(context, graphics, settings.items(), partialTick, mouseX, mouseY);
     }
 
     private static int modeX(AddonPageContext context, int index) {
@@ -131,16 +211,16 @@ public final class DestroyAddonPage implements AddonPage {
         }
     }
 
-    private static int tankX(AddonPageContext context, int index) {
-        int total = 4 * TANK_WIDTH + 3 * TANK_GAP;
-        return context.panelWidth() - 8 - total + index * (TANK_WIDTH + TANK_GAP);
+    /** X of one tank of the row under the grid, in panel space; the row starts at the grid's own left edge. */
+    private static int tankX(int index) {
+        return GRID_X + index * (TANK_WIDTH + TANK_GAP);
     }
 
     private void drawTanks(AddonPageContext context, GuiGraphicsExtractor graphics, DestroySettings settings,
             double mouseX, double mouseY) {
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(context, index);
-            int y = TANK_Y;
+            int x = tankX(index);
+            int y = TANK_ROW_Y;
             var fluid = settings.fluid(index);
             FluidDisplayWidget.renderGauge(graphics, context.screenX(x), context.screenY(y),
                     TANK_WIDTH, TANK_HEIGHT, fluid.isEmpty() ? 0f : 1f, fluid);
@@ -150,6 +230,47 @@ public final class DestroyAddonPage implements AddonPage {
                         0x80FFFFFF);
             }
         }
+    }
+
+    /**
+     * One switch, built from the filter that is on screen right now - Oritech's own control, so the page shows the
+     * same graphic as its item filter screen. Clicking it writes the filter through
+     * {@link DestroyPageState#edit}, which is also what sends the new settings to the server.
+     */
+    private static ToggleWidget toggleWidget(AddonPageContext context, FilterSwitch which, ItemFilterData items) {
+        return ToggleWidget.of(TOGGLE_X, TOGGLE_Y + which.ordinal() * TOGGLE_PITCH,
+                        Component.translatable(which.labelKey), which.value(items),
+                        (button, state) -> DestroyPageState.edit(context.menu().position(),
+                                settings -> settings.withItems(which.with(settings.items(), state))))
+                .withTextColor(AddonPanelStyle.PANEL_TEXT);
+    }
+
+    /**
+     * The three switches, drawn under a pose translated to the panel's origin: the widgets are positioned in panel
+     * space and their hover state receives panel relative mouse coordinates, exactly like the 传输插件 page draws
+     * its switch.
+     */
+    private void drawToggles(AddonPageContext context, GuiGraphicsExtractor graphics, ItemFilterData items,
+            float partialTick, double mouseX, double mouseY) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(context.screenX(0), context.screenY(0));
+        for (var which : FilterSwitch.values()) {
+            toggleWidget(context, which, items).render(graphics, (int) mouseX, (int) mouseY, partialTick);
+        }
+        graphics.pose().popMatrix();
+    }
+
+    /** The switch under the mouse, or {@code null} while the pointer is not over one of them. */
+    private static FilterSwitch toggleAt(AddonPageContext context, ItemFilterData items, double mouseX,
+            double mouseY) {
+        for (var which : FilterSwitch.values()) {
+            var widget = toggleWidget(context, which, items);
+            if (mouseX >= widget.getX() && mouseX < widget.getX() + widget.getWidth()
+                    && mouseY >= widget.getY() && mouseY < widget.getY() + widget.getHeight()) {
+                return which;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -169,7 +290,11 @@ public final class DestroyAddonPage implements AddonPage {
             }
         }
 
-        if (settings.mode() != DestroyMode.FILTER) return false;
+        var toggle = toggleAt(context, settings.items(), mouseX, mouseY);
+        if (toggle != null) {
+            toggleWidget(context, toggle, settings.items()).handleClick(mouseX, mouseY, button);
+            return true;
+        }
 
         for (int row = 0; row < GRID_ROWS; row++) {
             for (int column = 0; column < GRID_COLS; column++) {
@@ -186,8 +311,8 @@ public final class DestroyAddonPage implements AddonPage {
         }
 
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(context, index);
-            int y = TANK_Y;
+            int x = tankX(index);
+            int y = TANK_ROW_Y;
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
                 var menu = context.menu();
                 var carried = menu.getCarried();
@@ -228,7 +353,11 @@ public final class DestroyAddonPage implements AddonPage {
             }
         }
 
-        if (settings.mode() != DestroyMode.FILTER) return List.of();
+        var toggle = toggleAt(context, settings.items(), mouseX, mouseY);
+        if (toggle != null) {
+            return List.of(Component.translatable(toggle.labelKey),
+                    Component.translatable(toggle.tooltipKey(settings.items())));
+        }
 
         for (int row = 0; row < GRID_ROWS; row++) {
             for (int column = 0; column < GRID_COLS; column++) {
@@ -247,8 +376,8 @@ public final class DestroyAddonPage implements AddonPage {
         }
 
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(context, index);
-            int y = TANK_Y;
+            int x = tankX(index);
+            int y = TANK_ROW_Y;
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
                 return List.of(Component.translatable("gui.oritechaddonsone.destroy.fluids"),
                         Component.translatable("gui.oritechaddonsone.destroy.tooltip.fluid"));

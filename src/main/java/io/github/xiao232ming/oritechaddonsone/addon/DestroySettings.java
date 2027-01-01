@@ -18,8 +18,9 @@ import io.github.xiao232ming.oritechaddonsone.block.entity.ItemFilterData;
 
 /**
  * Configuration of one destroy addon source: the selected mode, up to twelve item filters and up to four
- * fluid filters. The item grid reuses {@link ItemFilterData} so its save format and twelve-slot convention
- * are the same as the existing Oritech-style filter pages.
+ * fluid filters. The item grid reuses {@link ItemFilterData} so its save format, its twelve-slot convention and its
+ * three switches (白名单, NBT, 组件) are the same as the existing Oritech-style filter pages - and so are the answers
+ * they give: {@link #matchesItem} asks the filter itself instead of comparing item types only.
  */
 public record DestroySettings(DestroyMode mode, ItemFilterData items, List<FluidStack> fluids) {
 
@@ -86,12 +87,24 @@ public record DestroySettings(DestroyMode mode, ItemFilterData items, List<Fluid
         return new DestroySettings(mode, items, next);
     }
 
+    /** Settings with the item filter replaced, i.e. with a grid slot or one of the three switches changed. */
+    public DestroySettings withItems(ItemFilterData items) {
+        return new DestroySettings(mode, items, fluids);
+    }
+
+    /**
+     * True while the given item is answered by this filter, with the answers of the three switches
+     * ({@link ItemFilterData#useWhitelist() 白名单}, {@link ItemFilterData#useNbt() NBT} and
+     * {@link ItemFilterData#useComponents() 组件}) applied exactly as Oritech's own item filter applies them.
+     * <p>
+     * It is the filter itself that decides - {@link ItemFilterData#allows(ItemResource)} - so 白名单 off means
+     * "everything but the listed items", and the NBT and component switches decide how strictly an item has to
+     * match before it counts as listed. A filter that lists nothing is still the safe default: a whitelist of
+     * nothing answers no to every item, which is why a fresh destroy filter destroys nothing.
+     */
     public static boolean matchesItem(ItemFilterData data, ItemResource resource) {
         if (data == null || resource == null || resource.isEmpty()) return false;
-        for (var listed : data.items().values()) {
-            if (!listed.isEmpty() && listed.getItem().equals(resource.getItem())) return true;
-        }
-        return false;
+        return data.allows(resource);
     }
 
     public static boolean matchesFluid(List<FluidStack> fluids, FluidResource resource) {

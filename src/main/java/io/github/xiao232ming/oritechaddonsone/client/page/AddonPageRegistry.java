@@ -84,7 +84,11 @@ public final class AddonPageRegistry {
 
         var pages = new ArrayList<>(pages(menu.hasInventoryProxy(), menu.hasExtensionTransferAddon(),
                 menu.hasTransferAddon(), menu.hasRedstoneAddon(), menu.hasFluidProxy()));
-        if (menu.hasDestroyAddon()) pages.add(DESTROY);
+        // The destroy page draws a tank row under its item filter grid, and that room is part of the menu's
+        // layout - reserved when the menu was opened, because the client and the server derive the slot
+        // coordinates from it. A destroy addon inserted while the GUI is open therefore shows its tab from the
+        // next time the GUI is opened, instead of drawing a page it has no room for.
+        if (menu.hasDestroyAddon() && menu.layout().destroyPage()) pages.add(DESTROY);
         return List.copyOf(pages);
     }
 
