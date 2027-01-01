@@ -4,6 +4,8 @@
 
 > Thirteen machine addons, wireless extensions, transfer tools and filters for Oritech — in one jar.
 
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Release](https://img.shields.io/badge/Release-1.3.0-blue.svg)](https://github.com/Xiao232ming/Oritech-Addons-One/releases/tag/v1.3.0)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2-brightgreen.svg)]()
