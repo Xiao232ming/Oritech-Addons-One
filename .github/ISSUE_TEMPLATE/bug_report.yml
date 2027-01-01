@@ -1,36 +1,66 @@
 name: Bug report / 问题反馈
-description: 反馈 Oritech Addons One 在游戏中的问题
+description: 反馈 Oritech Addons One 在游戏中的问题 / Report something that does not work
 title: "[Bug] "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        感谢反馈！请尽量把信息填全，尤其是**问题出在哪个版本分支**与**日志片段**，
-        这两项能让问题定位快很多。
+        感谢反馈！请尽量填全下面的信息。**用的哪个发行版**和**日志片段**是最关键的两项，
+        有了它们定位会快很多。/ Thanks for the report — the distribution you run and the log excerpt are
+        what makes a report actionable.
+
+        提交前请先确认问题能在[最新版本](https://github.com/Xiao232ming/Oritech-Addons-One/releases/latest)上复现，
+        并看一眼[更新日志](https://github.com/Xiao232ming/Oritech-Addons-One/blob/26.1.2/CHANGELOG.zh-CN.md)，
+        已有反馈可以省略重复内容。
   - type: dropdown
-    id: branch
+    id: distribution
     attributes:
-      label: 版本分支 / Branch
-      description: 用的是哪个版本的模组？（下载页 / 文件名里的 mc 版本号）
+      label: 发行版 / Distribution
+      description: 下载的文件名里带哪一组 mc 版本号与加载器？
       options:
-        - 26.1.2（MC 26.1.2 + NeoForge 26.1.2.109，默认分支）
-        - 1.21.1（MC 1.21.1 + NeoForge 21.1.250）
+        - 26.1.2 / NeoForge（oritechaddonsone-x.y.z+mc26.1.2.jar）
+        - 1.21.1 / NeoForge（oritechaddonsone-neoforge-x.y.z+mc1.21.1.jar）
+        - 1.21.1 / Fabric（oritechaddonsone-fabric-x.y.z+mc1.21.1.jar）
+        - 其它 / 不确定
     validations:
       required: true
   - type: input
     id: versions
     attributes:
       label: 版本号 / Versions
-      description: 模组 jar 文件名 + Oritech 版本（例：oritechaddonsone-1.0.0+mc26.1.2.jar，Oritech 2.0.0-exp11）
-      placeholder: oritechaddonsone-1.0.0+mc26.1.2.jar / Oritech 2.0.0-exp11
+      description: 本模组 jar 的完整文件名 + Oritech 版本（可选：加载器与其它相关模组版本）
+      placeholder: oritechaddonsone-1.3.0+mc26.1.2.jar / Oritech 2.0.0-exp11
+    validations:
+      required: true
+  - type: dropdown
+    id: addon
+    attributes:
+      label: 涉及的插件 / Addon involved
+      description: 有多个就选最相关的一个，其它写在下面
+      multiple: true
+      options:
+        - 扩展插件Ⅰ / Ⅱ / Ⅲ型（Extension Addon）
+        - 无线扩展坞（Wireless Extension Addon）
+        - 仓库插件（Warehouse Addon）
+        - 储罐插件（Tank Addon）
+        - 销毁插件（Destroy Addon）
+        - 锚点插件（Chunk Anchor Addon）
+        - 传输插件（Transfer Addon）
+        - 扩展传输插件（Extension Transfer Addon）
+        - 流体栏代理插件（Fluid Proxy Addon）
+        - 物品栏代理 / 红石控制页（Item proxy / Redstone page）
+        - 配置 / 配方 / 其它（Config, recipes, other）
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
       label: 现象 / What happened
-      description: 期望发生什么、实际发生了什么；界面或贴图问题请说明在哪个型号、哪一格。
+      description: 期望发生什么、实际发生了什么。界面或贴图问题请说明在哪个型号、哪个页面、哪一格。
+      placeholder: |
+        期望：储罐插件把机器流体罐提升到 +8000 mB
+        实际：容量没有变化，界面里仍然显示原来的上限
     validations:
       required: true
   - type: textarea
@@ -38,16 +68,23 @@ body:
     attributes:
       label: 复现步骤 / Steps to reproduce
       placeholder: |
-        1. 放置扩展插件Ⅱ型并放入控制单元插件
-        2. 接上拉杆并通电
-        3. 机器仍然继续工作（期望停机）
+        1. 给机器放一个储罐插件
+        2. 用桶向机器输入流体
+        3. 流体在 8000 mB 处停止输入
     validations:
       required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充信息 / Additional context
+      description: 改过哪些配置项、是否只在特定方块或维度出现、是否装了其它联动模组、截图链接等。
+    validations:
+      required: false
   - type: textarea
     id: log
     attributes:
       label: 日志 / Log
-      description: 贴出 `logs/latest.log` 里的相关片段（或整个文件）；崩溃请附 `crash-reports/` 里的文件。
+      description: 贴出 `logs/latest.log` 里的相关片段；崩溃请再附上 `crash-reports/` 里对应的文件。
       render: text
     validations:
       required: false
@@ -56,7 +93,9 @@ body:
     attributes:
       label: 自检 / Checklist
       options:
-        - label: 已删除其它旧版本的同名模组 jar（避免同一模组 ID 出现两份）
+        - label: 问题能在最新版本上复现 / Reproduced on the latest release
           required: true
-        - label: 已确认 Oritech 本体与其前置（Athena / GeckoLib 等）都已安装
+        - label: 已删除其它版本的同名 jar（同一模组 ID 只保留一份）
+          required: true
+        - label: 已确认 Oritech 本体与它的前置（Athena / Architectury / GeckoLib 等）都已安装
           required: true

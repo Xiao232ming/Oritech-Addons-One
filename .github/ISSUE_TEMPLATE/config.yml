@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 下载与更新日志 / Downloads and changelog
+    url: https://github.com/Xiao232ming/Oritech-Addons-One/releases/latest
+    about: 先确认你用的是最新版本，并看一眼本版改了什么。
+  - name: Oritech 本体的问题 / Problems with Oritech itself
+    url: https://github.com/Rearth/Oritech/issues
+    about: 与本模组无关的机器、配方或渲染问题请反馈给 Oritech。
