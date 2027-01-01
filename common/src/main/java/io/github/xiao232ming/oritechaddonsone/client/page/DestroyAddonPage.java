@@ -75,8 +75,8 @@ public final class DestroyAddonPage implements AddonPage {
     private static final int TANK_HEIGHT = 20;
     private static final int TANK_GAP = 6;
     private static final int TANK_COLUMNS = 2;
-    /** Top row of that block, level with the first switch. */
-    private static final int TANK_ROW_Y = 16;
+    /** Top row of that block: below the first switch, so the tanks read as its second and third row. */
+    private static final int TANK_ROW_Y = 26;
     /** Distance the block keeps from the panel's right border; the switches get the rest of the strip. */
     private static final int TANK_RIGHT_MARGIN = 6;
 
