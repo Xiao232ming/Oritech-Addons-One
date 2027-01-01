@@ -95,12 +95,13 @@ public final class DestroyAddonPage implements AddonPage {
     private static final int VEIL_PADDING = 2;
 
     /**
-     * The three switches, right of the grid: the strip that is free because the grid is four columns wide. A switch
-     * is thirty pixels of graphic plus its label, so the whole column stays inside the panel.
+     * The three switches, immediately right of the grid and one per grid row, the same way Oritech's own item filter
+     * screen lines them up: 白名单 on the first row, NBT on the second, 组件 on the third. A switch is thirty pixels of
+     * graphic plus its label, so the whole column stays inside the panel.
      */
     private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 2;
-    private static final int TOGGLE_Y = 16;
-    private static final int TOGGLE_PITCH = 17;
+    private static final int TOGGLE_Y = GRID_Y;
+    private static final int TOGGLE_PITCH = SLOT_SIZE;
 
     /**
      * One switch of the item filter: its label, the two tooltips the state picks from, and how it is read out of and
@@ -195,7 +196,7 @@ public final class DestroyAddonPage implements AddonPage {
      */
     private void drawFilterVeil(AddonPageContext context, GuiGraphics graphics) {
         graphics.fill(
-                context.screenX(GRID_X - VEIL_PADDING), context.screenY(TOGGLE_Y),
+                context.screenX(GRID_X - VEIL_PADDING), context.screenY(GRID_Y - VEIL_PADDING),
                 context.screenX(context.panelWidth() - TANK_RIGHT_MARGIN), context.screenY(CONTENT_BOTTOM),
                 DISABLED_VEIL);
     }
