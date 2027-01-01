@@ -54,7 +54,8 @@ public final class DestroyAddonPage implements AddonPage {
     private static final ResourceLocation ICON =
             ResourceLocation.fromNamespaceAndPath("oritechaddonsone", "textures/gui/destroy_tab.png");
 
-    private static final int MODE_WIDTH = 60;
+    /** Wide enough for the English labels ("Overflow Void" is the longest), narrow enough to clear the page title. */
+    private static final int MODE_WIDTH = 66;
     private static final int MODE_HEIGHT = 14;
     private static final int MODE_GAP = 6;
     /** The mode buttons share the title band: the grid below them needs its room for the filter controls. */
