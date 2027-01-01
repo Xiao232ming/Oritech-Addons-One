@@ -146,10 +146,6 @@
   "gui.oritechaddonsone.page.destroy.tooltip": "选择溢出销毁或筛选销毁模式",
   "gui.oritechaddonsone.destroy.mode.overflow": "溢出销毁",
   "gui.oritechaddonsone.destroy.mode.filter": "筛选销毁",
-  "gui.oritechaddonsone.destroy.items": "销毁物品",
-  "gui.oritechaddonsone.destroy.fluids": "销毁流体",
   "gui.oritechaddonsone.destroy.loading": "正在读取销毁配置……",
-  "gui.oritechaddonsone.destroy.no_machine": "未连接机器",
-  "gui.oritechaddonsone.destroy.tooltip.item": "手持物品点击设置筛选，空手点击清除",
-  "gui.oritechaddonsone.destroy.tooltip.fluid": "手持流体容器左键设置，右键清除"
+  "gui.oritechaddonsone.destroy.no_machine": "未连接机器"
 }
