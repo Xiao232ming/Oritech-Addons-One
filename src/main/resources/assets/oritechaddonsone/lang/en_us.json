@@ -143,10 +143,6 @@
   "gui.oritechaddonsone.page.destroy.tooltip": "Choose overflow destruction or filtered destruction",
   "gui.oritechaddonsone.destroy.mode.overflow": "Overflow Void",
   "gui.oritechaddonsone.destroy.mode.filter": "Filter Void",
-  "gui.oritechaddonsone.destroy.items": "Items to void",
-  "gui.oritechaddonsone.destroy.fluids": "Fluids to void",
   "gui.oritechaddonsone.destroy.loading": "Reading destroy settings...",
-  "gui.oritechaddonsone.destroy.no_machine": "No machine connected",
-  "gui.oritechaddonsone.destroy.tooltip.item": "Click with an item to set a filter, empty hand to clear",
-  "gui.oritechaddonsone.destroy.tooltip.fluid": "Left-click with a fluid container to set, right-click to clear"
+  "gui.oritechaddonsone.destroy.no_machine": "No machine connected"
 }
