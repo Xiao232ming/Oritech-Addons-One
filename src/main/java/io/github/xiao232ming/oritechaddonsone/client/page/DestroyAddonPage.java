@@ -16,7 +16,6 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import rearth.oritech.api.screen.OritechSurface;
-import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
 import rearth.oritech.api.screen.widgets.ToggleWidget;
 
@@ -434,20 +433,14 @@ public final class DestroyAddonPage implements AddonPage {
     }
 
     /**
-     * The tooltip of one tank: the content line of Oritech's own fluid tooltip - its amount and fluid name - and
-     * nothing for a tank that holds no fluid, because an empty tank has nothing to describe.
+     * The tooltip of one tank: the name of the fluid the filter was set to, and nothing for a tank that holds no
+     * fluid - an empty tank has nothing to describe.
      * <p>
-     * That tooltip is a single translatable component whose text contains newlines and a usage hint of Oritech's own
-     * tank widget ("left-click with a fluid container to insert, right-click to extract"). The tooltip renderer does
-     * not break a line at those newlines - it wraps by width, so the newline would come out as a missing glyph box in
-     * the middle of one long line - and the hint is wrong here anyway: on this page a left click sets the filter and a
-     * right click clears it. The text is therefore split at its first newline and only the content line is shown, the
-     * same way the fluid proxy page shows its gauges.
+     * Only the name: the tank stores a filter, not a store, so Oritech's own tank tooltip - which leads with the
+     * amount in mB - would report a quantity that means nothing here.
      */
     private static List<Component> fluidTooltip(FluidStack fluid) {
         if (fluid == null || fluid.isEmpty()) return List.of();
-        var text = DisplayDataSource.getFluidTooltip(fluid).getString();
-        var end = text.indexOf('\n');
-        return List.of(Component.literal(end < 0 ? text : text.substring(0, end)));
+        return List.of(fluid.getHoverName());
     }
 }
