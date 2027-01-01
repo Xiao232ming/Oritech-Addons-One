@@ -371,10 +371,17 @@ public class MachinePreviewPipRenderer extends PictureInPictureRenderer<MachineP
 
             collector.submitCustomGeometry(poseStack, Sheets.translucentBlockSheet(), (pose, consumer) -> {
                 for (var part : parts) {
+                    // the quads of the six faces and then the untagged ones, in the order vanilla's
+                    // ModelBlockRenderer submits them. A block that is not a full cube keeps most or all of
+                    // its geometry in the untagged group - an Oritech addon block all of it - so leaving that
+                    // group out drew every custom modelled block around the machine as a fragment, or not at all
                     for (var direction : Direction.values()) {
                         for (var baked : part.getQuads(direction)) {
                             consumer.putBakedQuad(pose, baked, quad);
                         }
+                    }
+                    for (var baked : part.getQuads(null)) {
+                        consumer.putBakedQuad(pose, baked, quad);
                     }
                 }
             });
