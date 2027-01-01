@@ -78,6 +78,8 @@ public final class DestroyAddonPage implements AddonPage {
     private static final int TANK_COLUMNS = 2;
     /** Top row of that block, level with the first switch. */
     private static final int TANK_ROW_Y = 16;
+    /** Distance the block keeps from the panel's right border; the switches get the rest of the strip. */
+    private static final int TANK_RIGHT_MARGIN = 6;
 
     /** Bottom of the page's own content, i.e. what {@link #drawnHeight} measures the panel with. */
     private static final int CONTENT_BOTTOM = GRID_Y + GRID_ROWS * SLOT_SIZE;
@@ -96,7 +98,7 @@ public final class DestroyAddonPage implements AddonPage {
      * The three switches, right of the grid: the strip that is free because the grid is four columns wide. A
      * switch is thirty pixels of graphic plus its label, so the whole column stays inside the panel.
      */
-    private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 8;
+    private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 2;
     private static final int TOGGLE_Y = 16;
     private static final int TOGGLE_PITCH = 17;
 
@@ -194,7 +196,7 @@ public final class DestroyAddonPage implements AddonPage {
     private void drawFilterVeil(AddonPageContext context, GuiGraphicsExtractor graphics) {
         graphics.fill(
                 context.screenX(GRID_X - VEIL_PADDING), context.screenY(TOGGLE_Y),
-                context.screenX(context.panelWidth() - 8), context.screenY(CONTENT_BOTTOM),
+                context.screenX(context.panelWidth() - TANK_RIGHT_MARGIN), context.screenY(CONTENT_BOTTOM),
                 DISABLED_VEIL);
     }
 
@@ -242,7 +244,8 @@ public final class DestroyAddonPage implements AddonPage {
     /** X of one tank of the 2x2 block, in panel space; the block is right aligned in the panel. */
     private static int tankX(AddonPageContext context, int index) {
         int blockWidth = TANK_COLUMNS * TANK_WIDTH + (TANK_COLUMNS - 1) * TANK_GAP;
-        return context.panelWidth() - 8 - blockWidth + (index % TANK_COLUMNS) * (TANK_WIDTH + TANK_GAP);
+        return context.panelWidth() - TANK_RIGHT_MARGIN - blockWidth
+                + (index % TANK_COLUMNS) * (TANK_WIDTH + TANK_GAP);
     }
 
     /** Y of one tank of that block: the first row sits level with the switches. */
