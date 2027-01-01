@@ -367,14 +367,15 @@ public final class DestroyAddonPage implements AddonPage {
             int y = tankY(index);
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
                 final int tankIndex = index;
-                // a right click empties the tank; a left click only ever sets one, so an empty hand or an item
-                // without a fluid in it leaves the tank as it is
-                if (button == 1) {
+                var carried = context.menu().getCarried();
+                // an empty hand clears the tank, the same gesture that clears an item cell; an item that carries no
+                // fluid leaves the tank as it is
+                if (button == 1 || carried.isEmpty()) {
                     DestroyPageState.edit(context.menu().position(),
                             current -> current.withFluid(tankIndex, FluidStack.empty()));
                     return true;
                 }
-                var filter = fluidOf(context.menu().getCarried());
+                var filter = fluidOf(carried);
                 if (filter != null) {
                     DestroyPageState.edit(context.menu().position(), current -> current.withFluid(tankIndex, filter));
                 }
