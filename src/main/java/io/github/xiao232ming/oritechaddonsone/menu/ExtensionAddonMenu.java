@@ -310,7 +310,7 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
     /** Server side constructor. */
     public ExtensionAddonMenu(int containerId, Inventory inventory, ExtensionAddonBlockEntity blockEntity) {
         this(containerId, inventory, blockEntity, blockEntity.getBlockPos(), blockEntity.pluginType(),
-                blockEntity.getContainerSize(), false, blockEntity.hasDestroyAddon());
+                blockEntity.getContainerSize(), false);
 
         if (blockEntity instanceof WirelessExtensionAddonBlockEntity dock) {
             this.linkedMachine = dock.linkedMachine();
@@ -422,12 +422,12 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
     }
 
     private ExtensionAddonMenu(int containerId, Inventory inventory, Container container, BlockPos position,
-            ExtensionAddonType type, int slots, boolean clientSide, boolean destroyPage) {
+            ExtensionAddonType type, int slots, boolean clientSide) {
         super(OritechAddonsOne.EXTENSION_ADDON_MENU.get(), containerId);
         this.container = container;
         this.position = position;
         this.type = type;
-        this.layout = ExtensionAddonLayout.forType(type, slots, destroyPage);
+        this.layout = ExtensionAddonLayout.forType(type, slots);
         this.wireless = container instanceof WirelessExtensionAddonBlockEntity;
         this.clientSide = clientSide;
 
@@ -525,7 +525,7 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
 
     /** Client side constructor; block position and slot count are sent along when the menu is opened. */
     public ExtensionAddonMenu(int containerId, Inventory inventory, RegistryFriendlyByteBuf buffer) {
-        this(containerId, inventory, buffer.readBlockPos(), buffer.readVarInt(), buffer.readBoolean());
+        this(containerId, inventory, buffer.readBlockPos(), buffer.readVarInt());
 
         // the link of a wireless addon is sent along with the menu, so the GUI can show it right away
         if (buffer.readBoolean()) {
@@ -541,15 +541,9 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
         this.linkedMachineNameKey = nameKey.isEmpty() ? null : nameKey;
     }
 
-    /**
-     * Client side constructor of the geometry: position, slot count and whether the block holds a destroy addon,
-     * all read from the menu data the server wrote (see {@code PluginAddonMenus#writeMenuData}). The flag is sent
-     * because the client cannot answer it: the addons of this block reach it as menu slots, i.e. after the menu
-     * has been built, so its own block entity still looks empty at that point.
-     */
-    private ExtensionAddonMenu(int containerId, Inventory inventory, BlockPos position, int slots, boolean destroyPage) {
+    private ExtensionAddonMenu(int containerId, Inventory inventory, BlockPos position, int slots) {
         this(containerId, inventory, resolveContainer(inventory, position), position,
-                resolveType(inventory, position), slots, true, destroyPage);
+                resolveType(inventory, position), slots, true);
     }
 
     private static Container resolveContainer(Inventory inventory, BlockPos pos) {

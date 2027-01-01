@@ -104,9 +104,6 @@ public final class PluginAddonMenus {
      * client's expectation. What is sent is only what the client cannot look up in its own level:
      * <ul>
      *     <li>the position and the slot count of the block entity,</li>
-     *     <li>whether the block holds a destroy addon, which decides whether the layout reserves the room the
-     *     销毁 page draws its tanks in - the client cannot answer that before its menu slots have synced (see
-     *     {@code ExtensionAddonLayout#destroyPage()}),</li>
      *     <li>the machine a wireless dock is linked to, or nothing (the wired addons and the plugins are never
      *     linked),</li>
      *     <li>the machine the block serves - 传输插件's page draws it - which the caller resolved on the server,</li>
@@ -119,8 +116,6 @@ public final class PluginAddonMenus {
         // The slot count is configurable, so the client needs it to build the matching layout.
         buffer.writeBlockPos(pos);
         buffer.writeVarInt(blockEntity.getContainerSize());
-        // and the room the destroy page needs is only reserved for a block that really holds one
-        buffer.writeBoolean(blockEntity.hasDestroyAddon());
         // wired addons are never linked, but the menu reads this field for both variants
         writeOptionalPos(buffer, null);
         // the machine 传输插件's page renders, or nothing while this block serves none
@@ -149,8 +144,6 @@ public final class PluginAddonMenus {
         serverPlayer.openMenu(dock, buffer -> {
             buffer.writeBlockPos(pos);
             buffer.writeVarInt(dock.getContainerSize());
-            // the room the destroy page needs, sent for the same reason as the slot count (see #writeMenuData)
-            buffer.writeBoolean(dock.hasDestroyAddon());
             // the GUI shows which machine this dock is linked to, so the link goes along with the menu
             writeOptionalPos(buffer, dock.linkedMachine());
             // and the machine this dock serves, which 传输插件's page draws while one of those is stored
