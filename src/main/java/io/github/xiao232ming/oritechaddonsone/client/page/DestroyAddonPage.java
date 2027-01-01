@@ -16,6 +16,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 
 import rearth.oritech.api.screen.OritechSurface;
+import rearth.oritech.api.screen.data.DisplayDataSource;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
 import rearth.oritech.api.screen.widgets.ToggleWidget;
 
@@ -356,14 +357,18 @@ public final class DestroyAddonPage implements AddonPage {
             int x = tankX(context, index);
             int y = tankY(index);
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
-                var menu = context.menu();
-                var carried = menu.getCarried();
-                FluidStack selected = button == 1 ? FluidStack.EMPTY : fluidOf(carried);
-                if (button == 0 && selected == null && !carried.isEmpty()) return true;
-                if (button == 0 && carried.isEmpty()) selected = FluidStack.EMPTY;
-                var filter = selected == null ? FluidStack.EMPTY : selected;
                 final int tankIndex = index;
-                DestroyPageState.edit(context.menu().position(), current -> current.withFluid(tankIndex, filter));
+                // a right click empties the tank; a left click only ever sets one, so an empty hand or an item
+                // without a fluid in it leaves the tank as it is
+                if (button == 1) {
+                    DestroyPageState.edit(context.menu().position(),
+                            current -> current.withFluid(tankIndex, FluidStack.EMPTY));
+                    return true;
+                }
+                var filter = fluidOf(context.menu().getCarried());
+                if (filter != null) {
+                    DestroyPageState.edit(context.menu().position(), current -> current.withFluid(tankIndex, filter));
+                }
                 return true;
             }
         }
@@ -411,11 +416,8 @@ public final class DestroyAddonPage implements AddonPage {
                 int y = GRID_Y + row * SLOT_SIZE;
                 if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) {
                     var stack = settings.item(index);
-                    if (!stack.isEmpty()) {
-                        return Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
-                    }
-                    return List.of(Component.translatable("gui.oritechaddonsone.destroy.items"),
-                            Component.translatable("gui.oritechaddonsone.destroy.tooltip.item"));
+                    // an empty cell lists nothing, so it describes nothing: no tooltip
+                    return stack.isEmpty() ? List.of() : Screen.getTooltipFromItem(Minecraft.getInstance(), stack);
                 }
             }
         }
@@ -424,11 +426,28 @@ public final class DestroyAddonPage implements AddonPage {
             int x = tankX(context, index);
             int y = tankY(index);
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
-                return List.of(Component.translatable("gui.oritechaddonsone.destroy.fluids"),
-                        Component.translatable("gui.oritechaddonsone.destroy.tooltip.fluid"));
+                return fluidTooltip(settings.fluid(index));
             }
         }
 
         return List.of();
+    }
+
+    /**
+     * The tooltip of one tank: the content line of Oritech's own fluid tooltip - its amount and fluid name - and
+     * nothing for a tank that holds no fluid, because an empty tank has nothing to describe.
+     * <p>
+     * That tooltip is a single translatable component whose text contains newlines and a usage hint of Oritech's own
+     * tank widget ("left-click with a fluid container to insert, right-click to extract"). The tooltip renderer does
+     * not break a line at those newlines - it wraps by width, so the newline would come out as a missing glyph box in
+     * the middle of one long line - and the hint is wrong here anyway: on this page a left click sets the filter and a
+     * right click clears it. The text is therefore split at its first newline and only the content line is shown, the
+     * same way the fluid proxy page shows its gauges.
+     */
+    private static List<Component> fluidTooltip(FluidStack fluid) {
+        if (fluid == null || fluid.isEmpty()) return List.of();
+        var text = DisplayDataSource.getFluidTooltip(fluid).getString();
+        var end = text.indexOf('\n');
+        return List.of(Component.literal(end < 0 ? text : text.substring(0, end)));
     }
 }
