@@ -1,956 +1,956 @@
 {
   "variants": {
     "face=wall,facing=north,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=north,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 180
     },
     "face=wall,facing=south,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=south,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270
     },
     "face=wall,facing=west,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=west,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 90
     },
     "face=wall,facing=east,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=wall,facing=east,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 270,
       "y": 270
     },
     "face=floor,facing=north,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=north,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk"
+      "model": "oritechaddonsone:block/destroy_addon"
     },
     "face=floor,facing=south,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=south,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 180
     },
     "face=floor,facing=west,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=west,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 270
     },
     "face=floor,facing=east,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=floor,facing=east,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "y": 90
     },
     "face=ceiling,facing=north,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=north,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=south,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 180
     },
     "face=ceiling,facing=west,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=west,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 270
     },
     "face=ceiling,facing=east,addon_used=true,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon_on",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=true,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_on_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=orange": {
-      "model": "oritechaddonsone:block/warehouse_addon",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=diamond": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_diamond",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=camo": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_camo",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=fluxite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_fluxite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=white": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_white",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=industrial": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_industrial",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=netherite": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_netherite",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=redstone": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_redstone",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     },
     "face=ceiling,facing=east,addon_used=false,color=sculk": {
-      "model": "oritechaddonsone:block/colored/warehouse_addon_sculk",
+      "model": "oritechaddonsone:block/destroy_addon",
       "x": 180,
       "y": 90
     }

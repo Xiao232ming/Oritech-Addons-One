@@ -1,0 +1,64 @@
+{
+  "format_version": "26.3",
+  "credit": "Made with Blockbench",
+  "texture_size": [32, 32],
+  "textures": {
+    "0": "oritechaddonsone:block/destroy_addon",
+    "particle": "oritech:block/machine_particle_texture"
+  },
+  "elements": [
+    {
+      "name": "base",
+      "from": [3, 0, 3],
+      "to": [13, 2, 13],
+      "faces": {
+        "north": {"uv": [0, 6.5, 5, 7.5], "texture": "#0"},
+        "east": {"uv": [0, 5.5, 5, 6.5], "texture": "#0"},
+        "south": {"uv": [0, 8.5, 5, 9.5], "texture": "#0"},
+        "west": {"uv": [0, 7.5, 5, 8.5], "texture": "#0"},
+        "up": {"uv": [5, 5.5, 0, 0.5], "texture": "#0"},
+        "down": {"uv": [5, 0.5, 0, 5.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "body",
+      "from": [4, 2, 4],
+      "to": [12, 11, 12],
+      "faces": {
+        "north": {"uv": [0, 9.5, 4, 14], "texture": "#0"},
+        "east": {"uv": [0, 9.5, 4, 14], "texture": "#0"},
+        "south": {"uv": [0, 9.5, 4, 14], "texture": "#0"},
+        "west": {"uv": [0, 9.5, 4, 14], "texture": "#0"},
+        "up": {"uv": [4, 9.5, 8, 13.5], "texture": "#0"},
+        "down": {"uv": [4, 9.5, 8, 13.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "lid",
+      "from": [3, 11, 3],
+      "to": [13, 13, 13],
+      "faces": {
+        "north": {"uv": [4, 13.5, 9, 14.5], "texture": "#0"},
+        "east": {"uv": [4, 13.5, 9, 14.5], "texture": "#0"},
+        "south": {"uv": [4, 13.5, 9, 14.5], "texture": "#0"},
+        "west": {"uv": [4, 13.5, 9, 14.5], "texture": "#0"},
+        "up": {"uv": [5, 0, 10, 5], "texture": "#0"},
+        "down": {"uv": [5, 0, 10, 5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "knob",
+      "from": [7, 13, 7],
+      "to": [9, 14, 9],
+      "faces": {
+        "north": {"uv": [6, 9, 7, 9.5], "texture": "#0"},
+        "east": {"uv": [6, 9, 7, 9.5], "texture": "#0"},
+        "south": {"uv": [6, 9, 7, 9.5], "texture": "#0"},
+        "west": {"uv": [6, 9, 7, 9.5], "texture": "#0"},
+        "up": {"uv": [5, 8.5, 6, 9.5], "texture": "#0"},
+        "down": {"uv": [5, 8.5, 6, 9.5], "texture": "#0"}
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}
