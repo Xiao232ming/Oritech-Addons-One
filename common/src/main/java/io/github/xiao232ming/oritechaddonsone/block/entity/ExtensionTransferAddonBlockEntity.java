@@ -201,6 +201,20 @@ public class ExtensionTransferAddonBlockEntity extends ExtensionAddonBlockEntity
         return level.getBlockState(hostPos);
     }
 
+    /**
+     * Position of that block: the extender this plugin hangs on, or this plugin's own while the extender is
+     * not there - the same answer {@link #transferPageBlockState()} gives, so the two never disagree.
+     */
+    @Override
+    public BlockPos transferPagePos() {
+        if (level == null) return super.transferPagePos();
+
+        var hostPos = hostPos();
+        if (!level.isLoaded(hostPos)) return super.transferPagePos();
+
+        return hostPos;
+    }
+
     // ------------------------------------------------------------------ the face the plugin hangs on
 
     /**

@@ -274,8 +274,10 @@ public final class ExtensionTransferAddonPage implements AddonPage {
         if (face == null) return List.of();
 
         // which face of the block this is - its direction and the block it touches - so a face can be told
-        // apart from its neighbours without counting cells in the net
-        var label = AddonFaceNet.faceLabel(menu.position(), face);
+        // apart from its neighbours without counting cells in the net. The block is the one the net shows:
+        // the extender a placed plugin hangs on, or the addon that stores it - never the plugin's own cell,
+        // whose neighbours say nothing about where the items go
+        var label = AddonFaceNet.faceLabel(menu.addonBlockPos(), face);
 
         // the occupied face explains why it cannot be configured instead of naming a mode it can never have
         if (face == occupiedFace(menu)) return List.of(label, Component.translatable(OCCUPIED_KEY));

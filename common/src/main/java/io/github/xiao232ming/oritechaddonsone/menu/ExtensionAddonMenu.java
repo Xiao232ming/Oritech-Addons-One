@@ -840,6 +840,17 @@ public class ExtensionAddonMenu extends AbstractContainerMenu {
         return blockEntity == null ? null : blockEntity.transferPageBlockState();
     }
 
+    /**
+     * Position of the block {@link #addonBlockState()} describes, i.e. of the block the net shows: the
+     * extender a placed transfer addon hangs on, the addon itself for every other block. A page that asks
+     * what a face of its net touches has to ask this one - {@link #position()} is the plugin's own cell there,
+     * and its neighbours are not the ones the net is about.
+     */
+    public BlockPos addonBlockPos() {
+        var blockEntity = blockEntity();
+        return blockEntity == null ? position : blockEntity.transferPagePos();
+    }
+
     /** Level this menu's block entity lives in, or {@code null} while it is not placed. */
     @Nullable
     private Level containerLevel() {
