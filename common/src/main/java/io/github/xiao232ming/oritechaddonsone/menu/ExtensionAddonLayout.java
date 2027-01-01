@@ -32,7 +32,7 @@ import io.github.xiao232ming.oritechaddonsone.block.ExtensionAddonType;
  */
 public record ExtensionAddonLayout(int slots, int columns, int rows, int firstSlotX, int firstSlotY,
                                     int playerRowsY, int hotbarY, int imageWidth, int imageHeight,
-                                    boolean columnMajor) {
+                                    boolean columnMajor, boolean destroyPage) {
 
     public static final int SLOT_SIZE = 18;
 
@@ -91,6 +91,23 @@ public record ExtensionAddonLayout(int slots, int columns, int rows, int firstSl
      * rows and at its old value from three rows on - the panel only grows where the net really needs it.
      */
     public static final int PROXY_CONTENT_BOTTOM = 90;
+
+    // ------------------------------------------------------------------ destroy page
+
+    /**
+     * Y the player inventory never starts above while the block holds a destroy addon, i.e. the room the 销毁 page
+     * needs above it.
+     * <p>
+     * That page stacks its four fluid filters <b>under</b> its item filter grid instead of beside it: the grid ends
+     * at {@code 32 + 3 * 18 = 86} and the tanks are forty pixels tall, so they end at 130 - well below the
+     * {@linkplain #PROXY_CONTENT_BOTTOM 90} every other page shares with the Item Proxy page's net. The inventory
+     * starts at 148 and not at 132, because the label above it ("物品栏", drawn
+     * {@linkplain #inventoryLabelGap() twelve} pixels over the first row) has to stay clear of the tanks as well.
+     * <p>
+     * The room is reserved <b>per block</b> ({@link #destroyPage()}) and not for every addon: a page that shows a
+     * band of empty panel is worse than one block whose GUI is a little taller while it really stores the addon.
+     */
+    public static final int DESTROY_PLAYER_ROWS_Y = 148;
     /**
      * Margin the net keeps inside that room, above and below it: half of what the room has left once the
      * net is subtracted ({@code (PROXY_CONTENT_BOTTOM - PROXY_NET_HEIGHT) / 2 = 18}), which is what
@@ -196,6 +213,11 @@ public record ExtensionAddonLayout(int slots, int columns, int rows, int firstSl
 
     /** Layout used by types I and II: rows of nine slots. */
     public static ExtensionAddonLayout of(int requestedSlots) {
+        return of(requestedSlots, false);
+    }
+
+    /** Layout of a block without a destroy addon; see {@link #of(int, boolean)}. */
+    public static ExtensionAddonLayout of(int requestedSlots, boolean destroyPage) {
         var slots = Math.max(AddonSlots.MIN_SLOTS, Math.min(AddonSlots.MAX_SLOTS, requestedSlots));
         var columns = Math.min(9, slots);
         var rows = (slots + 8) / 9;
@@ -203,11 +225,11 @@ public record ExtensionAddonLayout(int slots, int columns, int rows, int firstSl
         // Partial rows stay centred in the panel.
         var firstSlotX = 8 + (9 - columns) * SLOT_SIZE / 2;
         var firstSlotY = 18;
-        var playerRowsY = playerRowsY(firstSlotY, rows);
+        var playerRowsY = playerRowsY(firstSlotY, rows, destroyPage);
         var hotbarY = hotbarY(playerRowsY);
 
         return new ExtensionAddonLayout(slots, columns, rows, firstSlotX, firstSlotY,
-                playerRowsY, hotbarY, WIDTH, imageHeight(hotbarY), false);
+                playerRowsY, hotbarY, WIDTH, imageHeight(hotbarY), false, destroyPage);
     }
 
     /**
@@ -216,32 +238,47 @@ public record ExtensionAddonLayout(int slots, int columns, int rows, int firstSl
      * {@code index % rows}.
      */
     public static ExtensionAddonLayout ofColumnMajor(int requestedSlots, int columns) {
+        return ofColumnMajor(requestedSlots, columns, false);
+    }
+
+    /** Column major layout of a block without a destroy addon; see {@link #ofColumnMajor(int, int, boolean)}. */
+    public static ExtensionAddonLayout ofColumnMajor(int requestedSlots, int columns, boolean destroyPage) {
         var cols = Math.max(1, Math.min(TYPE_3_COLUMNS, columns));
         var rows = Math.max(1, Math.min(AddonSlots.TYPE_3_MAX_ROWS, (requestedSlots + cols - 1) / cols));
         var slots = Math.min(Math.max(AddonSlots.MIN_SLOTS, requestedSlots), cols * rows);
 
         var firstSlotX = 8 + (9 - cols) * SLOT_SIZE / 2;
         var firstSlotY = 18;
-        var playerRowsY = playerRowsY(firstSlotY, rows);
+        var playerRowsY = playerRowsY(firstSlotY, rows, destroyPage);
         var hotbarY = hotbarY(playerRowsY);
 
         return new ExtensionAddonLayout(slots, cols, rows, firstSlotX, firstSlotY,
-                playerRowsY, hotbarY, WIDTH, imageHeight(hotbarY), true);
+                playerRowsY, hotbarY, WIDTH, imageHeight(hotbarY), true, destroyPage);
     }
 
-    /** Picks the grid shape that matches the plugin type. */
+    /** Picks the grid shape that matches the plugin type, for a block without a destroy addon. */
     public static ExtensionAddonLayout forType(ExtensionAddonType type, int slots) {
+        return forType(type, slots, false);
+    }
+
+    /**
+     * Picks the grid shape that matches the plugin type, and reserves the room the 销毁 page needs when the block
+     * really holds a destroy addon ({@code destroyPage}).
+     */
+    public static ExtensionAddonLayout forType(ExtensionAddonType type, int slots, boolean destroyPage) {
         return type == ExtensionAddonType.TYPE_3
-                ? ofColumnMajor(slots, TYPE_3_COLUMNS)
-                : of(slots);
+                ? ofColumnMajor(slots, TYPE_3_COLUMNS, destroyPage)
+                : of(slots, destroyPage);
     }
 
     /**
      * Y of the first player inventory row: below the plugin grid, but never high enough to reach into the
-     * Item Proxy page's net (see {@link #PROXY_CONTENT_BOTTOM}).
+     * Item Proxy page's net (see {@link #PROXY_CONTENT_BOTTOM}) nor into the 销毁 page's tank row (see
+     * {@link #DESTROY_PLAYER_ROWS_Y}).
      */
-    private static int playerRowsY(int firstSlotY, int rows) {
-        return Math.max(firstSlotY + rows * SLOT_SIZE + 12, PROXY_CONTENT_BOTTOM);
+    private static int playerRowsY(int firstSlotY, int rows, boolean destroyPage) {
+        var contentBottom = Math.max(firstSlotY + rows * SLOT_SIZE + 12, PROXY_CONTENT_BOTTOM);
+        return destroyPage ? Math.max(contentBottom, DESTROY_PLAYER_ROWS_Y) : contentBottom;
     }
 
     /** Y of the hotbar row: the usual four pixels below the three player inventory rows. */
