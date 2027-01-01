@@ -4,6 +4,8 @@
 
 > 十三个机器插件、无线扩展插件、传输工具与过滤器，全部装进同一个 jar。
 
+各版本的改动见 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Release](https://img.shields.io/badge/Release-1.3.0-blue.svg)](https://github.com/Xiao232ming/Oritech-Addons-One/releases/tag/v1.3.0)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2-brightgreen.svg)]()
