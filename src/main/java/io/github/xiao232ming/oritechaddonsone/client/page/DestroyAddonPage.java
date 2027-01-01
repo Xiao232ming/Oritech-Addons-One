@@ -31,9 +31,9 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
  * <p>
  * <b>Why the page is laid out this way.</b> Everything has to fit the panel size every other page uses, so the page
  * is packed into the room the plugin grid leaves free: the grid takes the left four columns and stops above the
- * inventory label, the mode buttons moved up into the title band, and the free strip on the right carries the three
- * switches with the four fluid filters in a row under them - half the gauge height they used to have, which is what
- * makes them fit. The labels of the inventory stay clear because that row sits at the switches' x, not at the grid's.
+ * inventory label, the mode buttons sit in the title band, and the free strip on the right carries the three switches
+ * with the four fluid filters as a 2x2 block at its right edge - half the gauge height they used to have, which is
+ * what lets them stand beside the switches instead of under the grid.
  * <p>
  * <b>The switches are Oritech's own.</b> They are {@link ToggleWidget}s carrying the labels and tooltips of
  * Oritech's item filter screen ({@code FaceFilterScreen} of this mod draws the same three on a machine face), and
@@ -55,7 +55,7 @@ public final class DestroyAddonPage implements AddonPage {
     private static final Identifier ICON =
             Identifier.fromNamespaceAndPath("oritechaddonsone", "textures/gui/destroy_tab.png");
 
-    private static final int MODE_WIDTH = 70;
+    private static final int MODE_WIDTH = 60;
     private static final int MODE_HEIGHT = 14;
     private static final int MODE_GAP = 6;
     /** The mode buttons share the title band: the grid below them needs its room for the filter controls. */
@@ -68,14 +68,19 @@ public final class DestroyAddonPage implements AddonPage {
     /** High enough that the grid ends above the inventory label instead of under it. */
     private static final int GRID_Y = 24;
 
-    /** The four fluid filters: one row, half the old gauge height, under the switches in the free strip. */
+    /**
+     * The four fluid filters: half the gauge height they used to have, in a 2x2 block at the right edge of the panel -
+     * the strip the switches leave free.
+     */
     private static final int TANK_WIDTH = 14;
     private static final int TANK_HEIGHT = 20;
     private static final int TANK_GAP = 6;
-    private static final int TANK_ROW_Y = 68;
+    private static final int TANK_COLUMNS = 2;
+    /** Top row of that block, level with the first switch. */
+    private static final int TANK_ROW_Y = 16;
 
     /** Bottom of the page's own content, i.e. what {@link #drawnHeight} measures the panel with. */
-    private static final int CONTENT_BOTTOM = TANK_ROW_Y + TANK_HEIGHT;
+    private static final int CONTENT_BOTTOM = GRID_Y + GRID_ROWS * SLOT_SIZE;
 
     /**
      * Veil over the filter controls while the addon runs in 溢出销毁: the panel's own colour at half opacity, so the
@@ -234,16 +239,22 @@ public final class DestroyAddonPage implements AddonPage {
         }
     }
 
-    /** X of one tank of the row under the grid, in panel space; the row starts at the grid's own left edge. */
-    private static int tankX(int index) {
-        return GRID_X + index * (TANK_WIDTH + TANK_GAP);
+    /** X of one tank of the 2x2 block, in panel space; the block is right aligned in the panel. */
+    private static int tankX(AddonPageContext context, int index) {
+        int blockWidth = TANK_COLUMNS * TANK_WIDTH + (TANK_COLUMNS - 1) * TANK_GAP;
+        return context.panelWidth() - 8 - blockWidth + (index % TANK_COLUMNS) * (TANK_WIDTH + TANK_GAP);
+    }
+
+    /** Y of one tank of that block: the first row sits level with the switches. */
+    private static int tankY(int index) {
+        return TANK_ROW_Y + (index / TANK_COLUMNS) * (TANK_HEIGHT + TANK_GAP);
     }
 
     private void drawTanks(AddonPageContext context, GuiGraphicsExtractor graphics, DestroySettings settings,
             double mouseX, double mouseY) {
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(index);
-            int y = TANK_ROW_Y;
+            int x = tankX(context, index);
+            int y = tankY(index);
             var fluid = settings.fluid(index);
             FluidDisplayWidget.renderGauge(graphics, context.screenX(x), context.screenY(y),
                     TANK_WIDTH, TANK_HEIGHT, fluid.isEmpty() ? 0f : 1f, fluid);
@@ -337,8 +348,8 @@ public final class DestroyAddonPage implements AddonPage {
         }
 
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(index);
-            int y = TANK_ROW_Y;
+            int x = tankX(context, index);
+            int y = tankY(index);
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
                 var menu = context.menu();
                 var carried = menu.getCarried();
@@ -405,8 +416,8 @@ public final class DestroyAddonPage implements AddonPage {
         }
 
         for (int index = 0; index < DestroySettings.FLUID_SLOTS; index++) {
-            int x = tankX(index);
-            int y = TANK_ROW_Y;
+            int x = tankX(context, index);
+            int y = tankY(index);
             if (mouseX >= x && mouseX < x + TANK_WIDTH && mouseY >= y && mouseY < y + TANK_HEIGHT) {
                 return List.of(Component.translatable("gui.oritechaddonsone.destroy.fluids"),
                         Component.translatable("gui.oritechaddonsone.destroy.tooltip.fluid"));
