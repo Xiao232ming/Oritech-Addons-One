@@ -752,6 +752,16 @@ public class ExtensionAddonBlockEntity extends AddonBlockEntity
     }
 
     /**
+     * Position of {@link #transferPageBlock()}: this block's own for every addon and dock, the host's for a
+     * placed transfer addon. Whatever the page asks about a face of its net is asked of this block - which
+     * block a face touches for its tooltip, for instance - so that the answer is about the block the net
+     * really shows and never about the plugin that happens to hold the menu.
+     */
+    public BlockPos transferPagePos() {
+        return getBlockPos();
+    }
+
+    /**
      * Faces of this block a placed transfer addon hangs on. Neither the wired addons nor the wireless dock
      * host one - a plugin standing on them is an ordinary Oritech addon - so both inherit this "nothing" and
      * only a block entity that really can host a placed plugin overrides it (see
