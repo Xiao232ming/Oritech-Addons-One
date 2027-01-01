@@ -19,7 +19,6 @@ import rearth.oritech.api.screen.OritechSurface;
 import rearth.oritech.api.screen.data.FluidDisplayWidget;
 import rearth.oritech.api.screen.widgets.ToggleWidget;
 
-import io.github.xiao232ming.oritechaddonsone.OritechAddonsOne;
 import io.github.xiao232ming.oritechaddonsone.addon.DestroyMode;
 import io.github.xiao232ming.oritechaddonsone.addon.DestroySettings;
 import io.github.xiao232ming.oritechaddonsone.block.entity.ItemFilterData;
@@ -53,7 +52,7 @@ public final class DestroyAddonPage implements AddonPage {
     private static final String LABEL_KEY = "gui.oritechaddonsone.page." + ID;
 
     private static final Identifier ICON =
-            Identifier.fromNamespaceAndPath("oritechaddonsone", "textures/block/warehouse_addon.png");
+            Identifier.fromNamespaceAndPath("oritechaddonsone", "textures/gui/destroy_tab.png");
 
     private static final int MODE_WIDTH = 74;
     private static final int MODE_HEIGHT = 14;
@@ -141,11 +140,6 @@ public final class DestroyAddonPage implements AddonPage {
     @Override
     public Identifier icon() {
         return ICON;
-    }
-
-    @Override
-    public ItemStack iconStack() {
-        return new ItemStack(OritechAddonsOne.DESTROY_ADDON_ITEM.get());
     }
 
     @Override
