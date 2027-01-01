@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
@@ -539,17 +538,18 @@ public final class FacePreviewWidget extends UIComponent {
     /**
      * Draws the blocks around the machine, in the pose that is still active from the machine above.
      * <p>
-     * Each one is submitted as its baked model's quads through the translucent block sheet with {@link #GHOST_ALPHA}
+     * Each one is submitted as its baked model's quads through {@link GhostBlockRenderType} with {@link #GHOST_ALPHA}
      * in every vertex: {@code renderSingleBlock} would use the block's own render type and opaque vertex colours, so
-     * there is nowhere to ask it for an alpha. The blocks are drawn after the machine and before the markings, and
-     * the picking never tests them (see {@link #ghosts()}).
+     * there is nowhere to ask it for an alpha. That type is the translucent block sheet without its depth write, so
+     * the markings drawn afterwards stay on top of the blocks (see {@link GhostBlockRenderType}). The blocks are
+     * drawn after the machine and before the markings, and the picking never tests them (see {@link #ghosts()}).
      */
     private void drawGhosts(PoseStack poseStack, MultiBufferSource bufferSource) {
         var ghosts = ghosts();
         if (ghosts.isEmpty()) return;
 
         var client = Minecraft.getInstance();
-        var consumer = bufferSource.getBuffer(Sheets.translucentCullBlockSheet());
+        var consumer = bufferSource.getBuffer(GhostBlockRenderType.GHOST_BLOCK);
 
         for (var ghost : ghosts) {
             poseStack.pushPose();
