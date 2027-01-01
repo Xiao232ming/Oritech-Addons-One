@@ -29,12 +29,11 @@ import io.github.xiao232ming.oritechaddonsone.menu.ExtensionAddonLayout;
  * The 销毁 page: mode selection, the 4x3 item filter grid, the row of four fluid filters under it and the three
  * switches of the item filter on their right.
  * <p>
- * <b>Why the page is laid out this way.</b> The filters are one block of settings, so they read as one group: the
- * grid, the tanks directly under it (same left edge, the four tanks in a row) and the switches in the free strip on
- * the right - which is the room the page has, because the grid only takes four columns. The room under the grid is
- * <b>reserved by the layout</b> ({@link ExtensionAddonLayout#DESTROY_PLAYER_ROWS_Y}) and only for a block that
- * really holds a destroy addon, so this page is the only one that pushes the player inventory down; without that
- * reservation the tank row would land on the inventory label, which is exactly the overlap the page showed before.
+ * <b>Why the page is laid out this way.</b> Everything has to fit the panel size every other page uses, so the page
+ * is packed into the room the plugin grid leaves free: the grid takes the left four columns and stops above the
+ * inventory label, the mode buttons moved up into the title band, and the free strip on the right carries the three
+ * switches with the four fluid filters in a row under them - half the gauge height they used to have, which is what
+ * makes them fit. The labels of the inventory stay clear because that row sits at the switches' x, not at the grid's.
  * <p>
  * <b>The switches are Oritech's own.</b> They are {@link ToggleWidget}s carrying the labels and tooltips of
  * Oritech's item filter screen ({@code FaceFilterScreen} of this mod draws the same three on a machine face), and
@@ -55,22 +54,24 @@ public final class DestroyAddonPage implements AddonPage {
     private static final ResourceLocation ICON =
             ResourceLocation.fromNamespaceAndPath("oritechaddonsone", "textures/gui/destroy_tab.png");
 
-    private static final int MODE_WIDTH = 74;
+    private static final int MODE_WIDTH = 70;
     private static final int MODE_HEIGHT = 14;
     private static final int MODE_GAP = 6;
-    private static final int MODE_Y = 14;
+    /** The mode buttons share the title band: the grid below them needs its room for the filter controls. */
+    private static final int MODE_Y = 2;
 
     private static final int GRID_COLS = 4;
     private static final int GRID_ROWS = 3;
     private static final int SLOT_SIZE = 18;
     private static final int GRID_X = 8;
-    private static final int GRID_Y = 32;
+    /** High enough that the grid ends above the inventory label instead of under it. */
+    private static final int GRID_Y = 24;
 
-    /** The four fluid filters: one row under the grid, keeping {@link #GRID_X} as their left edge. */
+    /** The four fluid filters: one row, half the old gauge height, under the switches in the free strip. */
     private static final int TANK_WIDTH = 14;
-    private static final int TANK_HEIGHT = 40;
+    private static final int TANK_HEIGHT = 20;
     private static final int TANK_GAP = 6;
-    private static final int TANK_ROW_Y = GRID_Y + GRID_ROWS * SLOT_SIZE + 4;
+    private static final int TANK_ROW_Y = 68;
 
     /** Bottom of the page's own content, i.e. what {@link #drawnHeight} measures the panel with. */
     private static final int CONTENT_BOTTOM = TANK_ROW_Y + TANK_HEIGHT;
@@ -89,9 +90,9 @@ public final class DestroyAddonPage implements AddonPage {
      * The three switches, right of the grid: the strip that is free because the grid is four columns wide. A switch
      * is thirty pixels of graphic plus its label, so the whole column stays inside the panel.
      */
-    private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 16;
-    private static final int TOGGLE_Y = GRID_Y;
-    private static final int TOGGLE_PITCH = 20;
+    private static final int TOGGLE_X = GRID_X + GRID_COLS * SLOT_SIZE + 8;
+    private static final int TOGGLE_Y = 16;
+    private static final int TOGGLE_PITCH = 17;
 
     /**
      * One switch of the item filter: its label, the two tooltips the state picks from, and how it is read out of and
@@ -186,14 +187,15 @@ public final class DestroyAddonPage implements AddonPage {
      */
     private void drawFilterVeil(AddonPageContext context, GuiGraphics graphics) {
         graphics.fill(
-                context.screenX(GRID_X - VEIL_PADDING), context.screenY(GRID_Y - VEIL_PADDING),
+                context.screenX(GRID_X - VEIL_PADDING), context.screenY(TOGGLE_Y),
                 context.screenX(context.panelWidth() - 8), context.screenY(CONTENT_BOTTOM),
                 DISABLED_VEIL);
     }
 
+    /** Right aligned in the title band, so the two buttons clear the page title drawn at the panel's left edge. */
     private static int modeX(AddonPageContext context, int index) {
         int total = 2 * MODE_WIDTH + MODE_GAP;
-        return (context.panelWidth() - total) / 2 + index * (MODE_WIDTH + MODE_GAP);
+        return context.panelWidth() - 8 - total + index * (MODE_WIDTH + MODE_GAP);
     }
 
     private void drawModes(AddonPageContext context, GuiGraphics graphics, DestroyMode selected,

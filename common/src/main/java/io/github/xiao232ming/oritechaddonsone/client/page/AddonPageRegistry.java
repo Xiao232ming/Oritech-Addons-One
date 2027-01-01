@@ -84,7 +84,7 @@ public final class AddonPageRegistry {
 
         var pages = new ArrayList<>(pages(menu.hasInventoryProxy(), menu.hasExtensionTransferAddon(),
                 menu.hasTransferAddon(), menu.hasRedstoneAddon(), menu.hasFluidProxy()));
-        if (menu.hasDestroyAddon() && menu.layout().destroyPage()) pages.add(DESTROY);
+        if (menu.hasDestroyAddon()) pages.add(DESTROY);
         return List.copyOf(pages);
     }
 
